@@ -139,3 +139,8 @@ def send_notification(app_name = "Wheel", title="Notification", message="Subtitl
     notification.message = message
     notification.icon = icon
     notification.send()
+
+
+##################################
+##### LOREM IPSUM GENERATOR ######
+##################################

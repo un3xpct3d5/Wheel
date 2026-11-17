@@ -16,7 +16,7 @@ from modules import utility as u, variables as v
 from RadialMenu import *
 from KeyboardListener import *
 
-ACTION_TYPES = {
+ACTION_TYPES = {#e3501a
     "shortcut": lambda a: press(key=a["keys"]),
     "launch": lambda a: launch(app=a["target"]),
     "url": lambda a: open_url(url=a["target"]),
