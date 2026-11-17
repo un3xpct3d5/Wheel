@@ -1,0 +1,66 @@
+{
+    "fusion360": [
+        {
+            "name": "extrude",
+            "icon": "cube.svg",
+            "action": { "type": "shortcut", "keys": "e" }
+        },
+        {
+            "name": "arc",
+            "icon": "bezier-curve.svg",
+            "action": { "type": "shortcut", "keys": "a" }
+        },
+        {
+            "name": "circle",
+            "icon": "circle.svg",
+            "action": { "type": "shortcut", "keys": "c" }
+        },
+        {
+            "name": "line",
+            "icon": "line-segment.svg",
+            "action": { "type": "shortcut", "keys": "l" }
+        },
+        {
+            "name": "raccord",
+            "icon": "angle.svg",
+            "action": { "type": "shortcut", "keys": "f" }
+        },
+        {
+            "name": "sketch",
+            "icon": "rectangle-dashed.svg",
+            "action": { "type": "shortcut", "keys": "s" }
+        }
+    ],
+    "apps": [
+        {
+            "name": "spotify",
+            "icon": "spotify.svg",
+            "action": { "type": "launch", "target": "spotify" }
+        },
+        {
+            "name": "vscode",
+            "icon": "vscode.svg",
+            "action": { "type": "launch", "target": "code" }
+        },
+        {
+            "name": "github",
+            "icon": "github.svg",
+            "action": { "type": "url", "target": "https://github.com" }
+        },
+        {
+            "name": "firefox",
+            "icon": "firefox.svg",
+            "action": { "type": "launch", "target": "firefox" }
+        },
+        {
+            "name": "bambulab",
+            "icon": "bambu-lab.svg",
+            "action": { "type": "launch", "target": "bambulab" }
+        },
+        {
+            "name": "fusion360",
+            "icon": "vector-three.svg",
+            "action": { "type": "launch", "target": "fusion360" }
+        }
+    ]
+}
