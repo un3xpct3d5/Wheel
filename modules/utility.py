@@ -64,19 +64,6 @@ def createBtn(
 
         button.adjustSize()
 
-        btn_width = button.width()
-        btn_height = button.height()
-
-        pos_x = (
-            (parent.width() - btn_width) / 2
-            + X_POSITIONS[x]
-        )
-
-        pos_y = (
-            (parent.height() - btn_height) / 2
-            + Y_POSITIONS[y]
-        )
-
         button.move(
             (parent.width() - button.width()) // 2,
             (parent.height() - button.height()) // 2
