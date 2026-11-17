@@ -5,6 +5,8 @@ from PySide6.QtGui import QIcon, QPixmap, QPainter
 from PySide6.QtSvg import QSvgRenderer
 from pathlib import Path
 import math
+from notifypy import Notify
+from modules import variables as v
 
 X_POSITIONS = {
     "left": -50,
@@ -128,3 +130,12 @@ def createRadialBtns(parent, buttons, radius=100, start_angle=-90):
             created_buttons.append(btn)
 
     return created_buttons
+
+
+def send_notification(app_name = "Wheel", title="Notification", message="Subtitle", icon=v.ICONS_DIR / "icon.png"):
+    notification = Notify()
+    notification._notification_application_name = app_name
+    notification.title = title
+    notification.message = message
+    notification.icon = icon
+    notification.send()
