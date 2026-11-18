@@ -67,6 +67,7 @@ def load_profiles(w: RadialMenu, path=v.BASE_DIR / "config/profiles.json"):
 
             item["iconPath"] = item["icon"]
 
+    print(data)
     return data
 
 
@@ -166,7 +167,7 @@ def main():
 
     # System tray icon
     trayIcon = QSystemTrayIcon(
-        QIcon(str(v.ICONS_DIR / "circle-dashed.svg")),
+        QIcon(str(v.ICONS_DIR / "icon.svg")),
         app
     )
 

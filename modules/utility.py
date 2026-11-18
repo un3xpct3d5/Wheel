@@ -23,6 +23,9 @@ Y_POSITIONS = {
 BASE_DIR = Path(__file__).resolve().parent.parent
 ICONS_DIR = BASE_DIR / "icons"
 
+##################################
+######## BUTTONS CREATION ########
+##################################
 def createBtn(
     name,
     parent,
@@ -87,6 +90,9 @@ def createBtn(
         return None
 
 
+##################################
+######### RADIAL BUTTONS #########
+##################################
 def createRadialBtns(parent, buttons, radius=100, start_angle=-90):
     """
     Crée une série de boutons répartis autour du centre du parent.
@@ -132,6 +138,9 @@ def createRadialBtns(parent, buttons, radius=100, start_angle=-90):
     return created_buttons
 
 
+##################################
+###### NOTIFICATION SENDER #######
+##################################
 def send_notification(app_name = "Wheel", title="Notification", message="Subtitle", icon=v.ICONS_DIR / "icon.png"):
     notification = Notify()
     notification._notification_application_name = app_name
@@ -142,5 +151,8 @@ def send_notification(app_name = "Wheel", title="Notification", message="Subtitl
 
 
 ##################################
-##### LOREM IPSUM GENERATOR ######
+##### DIVIDE LIST IN CHUNKS ######
 ##################################
+def divide_list_in_chunks(li: list, chunk: int = 6):
+    chunked_list = [li[i:i + chunk] for i in range(0, len(li), chunk)]
+    return chunked_list
