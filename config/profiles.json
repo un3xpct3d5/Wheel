@@ -53,16 +53,6 @@
             "action": { "type": "launch", "target": "firefox" }
         },
         {
-            "name": "bambulab",
-            "icon": "bambu-lab.svg",
-            "action": { "type": "launch", "target": "bambulab" }
-        },
-        {
-            "name": "fusion360",
-            "icon": "vector-three.svg",
-            "action": { "type": "launch", "target": "fusion360" }
-        },
-        {
             "name": "color picker",
             "icon": "eyedropper.svg",
             "action": { "type": "launch", "target": ["pythonw", "C:\\Users\\stinfo\\Documents\\DYMO\\wheel\\ColorPicker.py"] }

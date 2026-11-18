@@ -1,0 +1,12 @@
+{
+    "apps": [{
+        "name": "bambulab",
+        "icon": "bambu-lab.svg",
+        "action": { "type": "launch", "target": "bambulab" }
+    },
+    {
+        "name": "fusion360",
+        "icon": "vector-three.svg",
+        "action": { "type": "launch", "target": "fusion360" }
+    }]
+}

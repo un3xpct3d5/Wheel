@@ -15,8 +15,9 @@ import pygetwindow as gw
 from modules import utility as u, variables as v
 from RadialMenu import *
 from KeyboardListener import *
+from restart_app import restart_application
 
-ACTION_TYPES = {#e3501a
+ACTION_TYPES = {
     "shortcut": lambda a: press(key=a["keys"]),
     "launch": lambda a: launch(app=a["target"]),
     "url": lambda a: open_url(url=a["target"]),
@@ -122,6 +123,7 @@ def init_qmenu(w: RadialMenu, app):
     action_display = QAction("Display", menu)
     action_hide = QAction("Hide", menu)
     action_close = QAction("Close", menu)
+    action_reload = QAction("Reload", menu)
 
     action_display.triggered.connect(
         lambda: w.show()
@@ -135,9 +137,14 @@ def init_qmenu(w: RadialMenu, app):
         lambda: closeWindow(w, app)
     )
 
+    action_reload.triggered.connect(
+        lambda: restart_application(app)
+    )
+
     menu.addAction(action_display) #    Display
     menu.addAction(action_hide) #       Hide
     menu.addSeparator() #               -------
+    menu.addAction(action_reload)#      Reload
     menu.addAction(action_close)#       Close
 
     return menu
