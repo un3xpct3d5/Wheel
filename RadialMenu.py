@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QWidget
+from PySide6.QtWidgets import QWidget, QGraphicsDropShadowEffect
 from PySide6.QtCore import Qt, QPointF, QPropertyAnimation
 from PySide6.QtGui import QPainter, QColor, QPen
 
@@ -12,6 +12,13 @@ class RadialMenu(QWidget):
         )
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.resize(size, size)
+        
+        shadow = QGraphicsDropShadowEffect(self)
+        shadow.setBlurRadius(30)
+        shadow.setOffset(0, 4)
+        shadow.setColor(QColor(0, 0, 0, 150))
+
+        self.setGraphicsEffect(shadow)
 
     def paintEvent(self, event):
         p = QPainter(self)

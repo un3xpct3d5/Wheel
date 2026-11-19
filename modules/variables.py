@@ -20,6 +20,8 @@ borderButtons = config.get("COLORS","border-buttons").strip('"')
 borderButtons_hov = config.get("COLORS","border-buttons_hov").strip('"')
 borderButtons_pressed = config.get("COLORS","border-buttons_pressed").strip('"')
 
+svgColor = config.get("COLORS","svg-color").strip('"')
+
 buttonSize = config.get("SIZE","button-size")
 buttonSizePx = str(buttonSize) + "px"
 

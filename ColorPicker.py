@@ -33,9 +33,11 @@ window.setWindowFlags(
 )
 window.setAttribute(Qt.WA_TransparentForMouseEvents)
 window.setFixedSize(110, 35)
+window.setObjectName("bg-color-widget")
 
 label = QLabel("", window)
 label.setAlignment(Qt.AlignCenter)
+label.setObjectName("color-label")
 
 layout = QVBoxLayout(window)
 layout.setContentsMargins(0, 0, 0, 0)
@@ -45,23 +47,22 @@ layout.addWidget(label)
 def rgb_to_hex(r, g, b):
     return '#{:02x}{:02x}{:02x}'.format(r, g, b)
 
-
 def update_color():
     """Lit la couleur sous le curseur et met à jour la fenêtre."""
     try:
         r, g, b = fast_pixel.get_color(fast_pixel.get_position())
     except Exception as e:
-        print("Erreur :", e)
+        print("Error :", e)
         return
 
     color_hex = rgb_to_hex(r, g, b)
     text_color = 'white' if (r + g + b) < 380 else 'black'
 
     window.setStyleSheet(f"""
-        QWidget {{
+        QWidget#bg-color-widget {{
             background-color: {color_hex};
         }}
-        QLabel {{
+        QLabel#color-label {{
             color: {text_color};
             background: transparent;
             font-weight: bold;

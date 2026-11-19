@@ -201,18 +201,18 @@ def main():
     # Stylesheet
     app.setStyleSheet(f"""
         QPushButton {{
-            background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {v.backgroundButtonsGradient_start}, stop:1 {v.backgroundButtonsGradient_stop});
+            background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {v.backgroundButtonsGradient_start}, stop:1 {v.backgroundButtonsGradient_stop});
             border: {v.borderButtons};
             border-radius: {int(v.buttonSize) / 2}px;
         }}
 
         QPushButton:hover {{
-            background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {v.backgroundButtonsGradient_hov_start}, stop:1 {v.backgroundButtonsGradient_hov_stop});
+            background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {v.backgroundButtonsGradient_hov_start}, stop:1 {v.backgroundButtonsGradient_hov_stop});
             border: {v.borderButtons_hov};
         }}
 
         QPushButton:pressed {{
-            background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {v.backgroundButtonsGradient_pressed_start}, stop:1 {v.backgroundButtonsGradient_pressed_stop});
+            background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {v.backgroundButtonsGradient_pressed_start}, stop:1 {v.backgroundButtonsGradient_pressed_stop});
         }}
     """)
 

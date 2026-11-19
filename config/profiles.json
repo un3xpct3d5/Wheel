@@ -50,7 +50,7 @@
         {
             "name": "firefox",
             "icon": "firefox.svg",
-            "action": { "type": "launch", "target": "firefox" }
+            "action": { "type": "launch", "target": ["firefox", "--private-window"] }
         },
         {
             "name": "color picker",

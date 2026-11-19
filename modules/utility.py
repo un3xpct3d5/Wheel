@@ -156,3 +156,11 @@ def send_notification(app_name = "Wheel", title="Notification", message="Subtitl
 def divide_list_in_chunks(li: list, chunk: int = 6):
     chunked_list = [li[i:i + chunk] for i in range(0, len(li), chunk)]
     return chunked_list
+
+##################################
+########### HEX TO RGB ###########
+##################################
+def hex_to_rgb(hex):
+    hex = hex.lstrip('#')
+    lv = len(hex)
+    return tuple(int(hex[i:i + lv // 3], 16) for i in range(0, lv, lv // 3))
