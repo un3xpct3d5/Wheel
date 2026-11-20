@@ -35,15 +35,23 @@ def closeWindow(w: RadialMenu, app):
     w.fade_out(ms=120, on_finished=app.quit)
 
 
-def toggleWindowVisibility(w: RadialMenu):
+def goto_cursor(w: RadialMenu):
     cursor_pos = QtGui.QCursor.pos()
-
+    
     w.move(
-        int(cursor_pos.x() - v.WINDOW_W / 2),
-        int(cursor_pos.y() - v.WINDOW_H / 2)
+        int(cursor_pos.x() - w.width() / 2),
+        int(cursor_pos.y() - w.height() / 2)
     )
 
+def toggleWindowVisibility(w: RadialMenu, src:str=""):
+
+    if src == "hide":
+        if not w.isHidden():
+            w.hide()
+        return
+    
     if w.isHidden():
+        goto_cursor(w)
         updateButtonsOnWheel(w)
         w.fade_in()
     else:
@@ -67,23 +75,29 @@ def load_profiles(w: RadialMenu, path=v.BASE_DIR / "config/profiles.json"):
 
             item["iconPath"] = item["icon"]
 
-    print(data)
     return data
 
 
 def updateButtonsOnWheel(w: RadialMenu):
     currentWindowTitle = gw.getActiveWindowTitle() or ""
-
     print(currentWindowTitle)
 
     profiles = load_profiles(w)
 
     if re.search(r"fusion", currentWindowTitle, re.IGNORECASE):
         buttons = profiles["fusion360"]
+    elif re.search(r"firefox", currentWindowTitle, re.IGNORECASE):
+        buttons = profiles["firefox"]
     else:
         buttons = profiles["apps"]
 
-    u.createRadialBtns(
+    # supprime les boutons du précédent affichage
+    for b in w.radial_buttons:
+        b.hide()
+        b.setParent(None)
+        b.deleteLater()
+
+    w.radial_buttons = u.createRadialBtns(
         parent=w,
         buttons=buttons,
         radius=95,
@@ -95,14 +109,7 @@ def updateButtonsOnWheel(w: RadialMenu):
 # Shortcut functions
 # ---------------------------------
 
-def altTab():
-    k.press("alt")
-    k.press_and_release("tab")
-    k.release("alt")
-
-
 def press(key):
-    altTab()
     k.press_and_release(key)
 
 
@@ -127,11 +134,11 @@ def init_qmenu(w: RadialMenu, app):
     action_reload = QAction("Reload", menu)
 
     action_display.triggered.connect(
-        lambda: w.show()
+        lambda: toggleWindowVisibility(w)
     )
 
     action_hide.triggered.connect(
-        lambda: w.hide()
+        lambda: toggleWindowVisibility(w, "hide")
     )
 
     action_close.triggered.connect(
@@ -161,6 +168,10 @@ def main():
 
     # Radial menu
     w = RadialMenu(v.WINDOW_W)
+
+    # Radial menu does not take keyboard and mouse focus
+    w.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+    w.setWindowFlag(Qt.WindowType.WindowDoesNotAcceptFocus)
 
     # System tray menu
     tbMenu = init_qmenu(w, app)

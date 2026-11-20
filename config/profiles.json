@@ -50,7 +50,7 @@
         {
             "name": "firefox",
             "icon": "firefox.svg",
-            "action": { "type": "launch", "target": ["firefox", "--private-window"] }
+            "action": { "type": "launch", "target": "firefox" }
         },
         {
             "name": "color picker",
@@ -61,6 +61,33 @@
             "name": "lorem generator",
             "icon": "paper-sheet.svg",
             "action": { "type": "launch", "target": ["pythonw", "-c", "import keyboard; keyboard.write('Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.')"]}
+        }
+    ],
+    "firefox": [
+        {
+            "name": "claude",
+            "icon": "claude.svg",
+            "action": { "type": "url", "target": "https://claude.ai" }
+        },
+        {
+            "name": "tailwind",
+            "icon": "tailwind.svg",
+            "action": { "type": "url", "target": "https://tailwindcss.com/" }
+        },
+        {
+            "name": "chatgpt",
+            "icon": "chatgpt.svg",
+            "action": { "type": "launch", "target": ["firefox", "--private-window","https://chatgpt.com/"] }
+        },
+        {
+            "name": "teams",
+            "icon": "microsoft-teams.svg",
+            "action": { "type": "url", "target": "https://teams.live.com/v2/home" }
+        },
+        {
+            "name": "firefox (private window)",
+            "icon": "firefox-private.svg",
+            "action": { "type": "launch", "target": ["firefox", "--private-window"] }
         }
     ]
 }

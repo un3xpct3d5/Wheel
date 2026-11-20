@@ -13,35 +13,21 @@ class RadialMenu(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.resize(size, size)
         
-        shadow = QGraphicsDropShadowEffect(self)
-        shadow.setBlurRadius(30)
-        shadow.setOffset(0, 4)
-        shadow.setColor(QColor(0, 0, 0, 150))
-
-        self.setGraphicsEffect(shadow)
-
-    def paintEvent(self, event):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        c = QPointF(self.width() / 2, self.height() / 2)
-        r = self.width() / 2 - 2
-
-        #p.setBrush(QColor(22, 22, 28, 215))
-        #p.setPen(QPen(QColor(255, 255, 255, 35), 1.5))
-        p.setPen(Qt.PenStyle.NoPen)
-        p.drawEllipse(c, r, r)
+        self.radial_buttons = []
 
     def fade_in(self, ms=120):
+        # Creating animation before starting it
         self.setWindowOpacity(0)
         self.show()
         self.anim = QPropertyAnimation(self, b"windowOpacity")
         self.anim.setDuration(ms)
         self.anim.setStartValue(0.0)
         self.anim.setEndValue(1.0)
-        self.setHidden(False)
+        # Starting animation
         self.anim.start()
 
     def fade_out(self, ms=120, on_finished=None):
+        # Creating animation before starting it
         self.anim = QPropertyAnimation(self, b"windowOpacity")
         self.anim.setDuration(ms)
         self.anim.setStartValue(1.0)
@@ -49,5 +35,5 @@ class RadialMenu(QWidget):
         self.anim.finished.connect(self.hide)
         if on_finished:
             self.anim.finished.connect(on_finished)
-        self.setHidden(True)
+        # Starting animation
         self.anim.start()

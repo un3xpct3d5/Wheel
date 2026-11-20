@@ -1,9 +1,9 @@
 import keyboard
 from modules import variables as v
-from PyQt6.QtCore import QObject, pyqtSignal
+from PySide6.QtCore import QObject, Signal
 
 class KeyboardListener(QObject):
-    hotkey_pressed = pyqtSignal(str)
+    hotkey_pressed = Signal(str)
 
     def format_shortcut(shortcut):
         pass
@@ -13,8 +13,8 @@ class KeyboardListener(QObject):
 
     def start(self):
         keyboard.add_hotkey(
-            v.shortcut,
-            lambda: self.hotkey_pressed.emit(v.shortcut)
+            hotkey=v.shortcut,
+            callback=lambda: self.hotkey_pressed.emit(v.shortcut)
         )
 
     def stop(self):

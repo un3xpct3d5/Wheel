@@ -6,6 +6,7 @@ import fast_pixel
 from pynput import mouse
 import sys
 import subprocess
+from screeninfo import get_monitors
 
 from PySide6.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout
 from PySide6.QtCore import Qt, QTimer, QObject, Signal
@@ -23,6 +24,9 @@ application = QApplication(sys.argv)
 communicator = Communicator()
 
 active = False
+
+# Screen that will capture mouse events
+fullScreenWindow = QWidget()
 
 # Fenêtre flottante
 window = QWidget()
@@ -50,17 +54,19 @@ def rgb_to_hex(r, g, b):
 def update_color():
     """Lit la couleur sous le curseur et met à jour la fenêtre."""
     try:
-        r, g, b = fast_pixel.get_color(fast_pixel.get_position())
+        r, g, b = fast_pixel.get_color(QCursor.pos().toTuple()) # QCursor.pos() returns a QPoint
     except Exception as e:
         print("Error :", e)
         return
 
     color_hex = rgb_to_hex(r, g, b)
-    text_color = 'white' if (r + g + b) < 380 else 'black'
+    text_color = 'white' if (r + g + b) < 300 else 'black'
+    border_color = rgb_to_hex(255-r, 255-g, 255-b)
 
     window.setStyleSheet(f"""
         QWidget#bg-color-widget {{
             background-color: {color_hex};
+            border: 1px solid {border_color};
         }}
         QLabel#color-label {{
             color: {text_color};
@@ -70,11 +76,18 @@ def update_color():
     """)
     label.setText(color_hex)
 
-
 def follow_mouse():
     # Suit la souris et rafraîchit la couleur tant que la fenêtre est active.
     pos = QCursor.pos()
-    window.move(pos.x() + 15, pos.y() + 15)
+    paddingx = 15
+    paddingy = 15
+
+    if pos.x() + window.width() >= get_monitors()[0].x:
+        paddingx = -window.width() - paddingx
+    if pos.y() + window.height() >= get_monitors()[0].y:
+        paddingy = -window.height() - paddingy
+
+    window.move(pos.x() + paddingx, pos.y() + paddingy)
     update_color()
 
 timer = QTimer()
@@ -113,7 +126,7 @@ communicator.toggle_requested.connect(toggle)
 
 # Clic souris (thread pynput -> signal vers le thread Qt)
 def on_click(x, y, button, pressed):
-    if not pressed:          # ignore le relâchement
+    if not pressed: # ignore le relâchement
         return
 
     if button == mouse.Button.left:

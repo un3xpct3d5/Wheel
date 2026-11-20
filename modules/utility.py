@@ -1,4 +1,3 @@
-
 from PySide6.QtWidgets import QPushButton
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QIcon, QPixmap, QPainter
@@ -33,7 +32,7 @@ def createBtn(
     y="middle",
     onClick=None,
     iconPath="",
-    buttonSize=70
+    buttonSize=v.buttonSize
 ):
     
     try:
@@ -49,7 +48,8 @@ def createBtn(
             renderer = QSvgRenderer(str(icon_path))
 
             if renderer.isValid():
-                pixmap = QPixmap(64, 64)
+                # Pixmap is for the icon 
+                pixmap = QPixmap(v.iconSize, v.iconSize)
                 pixmap.fill(Qt.GlobalColor.transparent)
 
                 painter = QPainter(pixmap)
@@ -59,7 +59,7 @@ def createBtn(
                 button = QPushButton("", parent)
                 button.setFixedSize(buttonSize,buttonSize)
                 button.setIcon(QIcon(pixmap))
-                button.setIconSize(QSize(32, 32))
+                button.setIconSize(QSize(v.iconSize // 2, v.iconSize // 2))
             else:
                 print(f"SVG invalide : {icon_path}")
                 button = QPushButton(name, parent)
@@ -77,6 +77,9 @@ def createBtn(
         if callable(onClick):
             button.clicked.connect(onClick)
 
+        # Button does not take keyboard and mouse focus (but is still clickable)
+        button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        button.setWindowFlag(Qt.WindowType.WindowDoesNotAcceptFocus)
         button.setObjectName(f"{name}-btn")
 
         return button
@@ -141,7 +144,7 @@ def createRadialBtns(parent, buttons, radius=100, start_angle=-90):
 ##################################
 ###### NOTIFICATION SENDER #######
 ##################################
-def send_notification(app_name = "Wheel", title="Notification", message="Subtitle", icon=v.ICONS_DIR / "icon.png"):
+def send_notification(app_name = "Wheel", title="Notification", message="Subtitle", icon=str(v.ICONS_DIR / "icon.png")):
     notification = Notify()
     notification._notification_application_name = app_name
     notification.title = title
