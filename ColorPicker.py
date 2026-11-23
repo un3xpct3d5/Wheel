@@ -24,9 +24,12 @@ application = QApplication(sys.argv)
 communicator = Communicator()
 
 active = False
+previous_color= ""
 
 # Screen that will capture mouse events
-fullScreenWindow = QWidget()
+overlay = QWidget()
+overlay.setWindowOpacity(1/100)
+overlay.showFullScreen()
 
 # Fenêtre flottante
 window = QWidget()
@@ -52,14 +55,21 @@ def rgb_to_hex(r, g, b):
     return '#{:02x}{:02x}{:02x}'.format(r, g, b)
 
 def update_color():
+    global previous_color
     """Lit la couleur sous le curseur et met à jour la fenêtre."""
     try:
-        r, g, b = fast_pixel.get_color(QCursor.pos().toTuple()) # QCursor.pos() returns a QPoint
+        r, g, b = fast_pixel.get_color(QCursor.pos().toTuple()) # QCursor.pos() returns a QPoint so we need to convert it to a tuple
     except Exception as e:
         print("Error :", e)
         return
 
     color_hex = rgb_to_hex(r, g, b)
+
+    # If mouse hover the same color as it does the previous frame, don't change anything
+    if color_hex == previous_color:
+        return
+    
+    previous_color = color_hex # Mouse doesn't hover the same color anymore
     text_color = 'white' if (r + g + b) < 300 else 'black'
     border_color = rgb_to_hex(255-r, 255-g, 255-b)
 
@@ -107,7 +117,7 @@ def toggle():
         follow_mouse()
         window.show()
         window.raise_()
-        timer.start(30)
+        timer.start(10)
     else:
         timer.stop()
         window.hide()
