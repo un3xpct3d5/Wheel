@@ -3,6 +3,7 @@ import json
 import webbrowser
 import subprocess
 import re
+import os
 
 from PySide6 import QtGui
 from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QMenu
@@ -22,6 +23,11 @@ ACTION_TYPES = {
     "launch": lambda a: launch(app=a["target"]),
     "url": lambda a: open_url(url=a["target"]),
 }
+
+profile_path = v.BASE_DIR / "config/profiles.json"
+profile_last_modified_date = os.path.getmtime(profile_path)
+is_first_launch = True
+json_profile_data = ""
 
 def make_callback(handler, action, w):
     def callback(*_):
@@ -58,11 +64,24 @@ def toggleWindowVisibility(w: RadialMenu, src:str=""):
         w.fade_out()
 
 
-def load_profiles(w: RadialMenu, path=v.BASE_DIR / "config/profiles.json"):
-    with open(path, "r", encoding="utf-8") as f:
-        data = json.load(f)
+def load_profiles(w: RadialMenu, path=profile_path):
 
-    for profile in data.values():
+    global profile_last_modified_date
+    global is_first_launch
+    global json_profile_data
+
+    # Check whether the json have been modified since last time it was opened.
+    if profile_last_modified_date != os.path.getmtime(path) or is_first_launch:
+        profile_last_modified_date = os.path.getmtime(path)
+
+        # Keep json data in memory thanks to a global variable
+        with open(path, "r", encoding="utf-8") as f:
+            json_profile_data = json.load(f)
+        
+        if is_first_launch:
+            is_first_launch = False
+
+    for profile in json_profile_data.values():
         for item in profile:
             action = item["action"]
             handler = ACTION_TYPES[action["type"]]
@@ -75,7 +94,7 @@ def load_profiles(w: RadialMenu, path=v.BASE_DIR / "config/profiles.json"):
 
             item["iconPath"] = item["icon"]
 
-    return data
+    return json_profile_data
 
 
 def updateButtonsOnWheel(w: RadialMenu):
