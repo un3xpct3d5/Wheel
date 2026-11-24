@@ -50,7 +50,7 @@ Je commence par ce qui provoque de vrais bugs, puis les performances, la simplif
 
 **Gestion d'erreurs absente ou trop large.**
 
-- `launch` fait un `Popen` sans `try/except` : une cible introuvable ou un chemin avec arguments fait planter le callback.
+- 
 - `load_profiles` plante si une clé de profil manque ou si le JSON est mal formé. Prévois un profil de repli et une notification.
 - `createBtn` avale toutes les exceptions avec un `print` sans traceback, ce qui rend le débogage pénible.
 
