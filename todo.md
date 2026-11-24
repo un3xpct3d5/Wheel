@@ -46,8 +46,6 @@ Je commence par ce qui provoque de vrais bugs, puis les performances, la simplif
 
 ## 1. Bugs et erreurs probables (par ordre de gravité)
 
-**Manipulation de widgets depuis le thread du clavier.** Le raccourci global est détecté dans le thread de la bibliothèque `keyboard`. Le signal est connecté à une lambda, donc `toggleWindowVisibility` (qui déplace, affiche et reconstruit les boutons) peut s'exécuter hors du thread Qt. C'est interdit et cause des plantages aléatoires, des avertissements « different thread » ou des affichages bizarres. Connecte le signal à une méthode d'un QObject vivant dans le thread principal, ou impose une connexion en file d'attente (`QueuedConnection`).
-
 **Ombre coupée.** Le flou de 30 px (plus le décalage) dépasse la marge disponible : les boutons extérieurs sont à environ 20 px du bord de la fenêtre de 300 px. L'ombre est donc coupée en carré. Agrandis la fenêtre ou réduis le flou. Un `QGraphicsDropShadowEffect` sur toute la fenêtre translucide est aussi coûteux et parfois capricieux sous Windows. Dessine plutôt un disque de fond dans `paintEvent`.
 
 **Gestion d'erreurs absente ou trop large.**
@@ -116,3 +114,5 @@ Côté ergonomie :
 - Si tu passes la pipette en overlay plein écran, tu peux aussi définir un curseur en croix sur cette fenêtre, sans toucher au curseur système, ce qui répond à ton envie de changer l'apparence du curseur.
 
 Si tu veux, je peux détailler l'une de ces pistes, par exemple la gestion du focus ou l'overlay de la pipette, qui sont les deux changements les plus structurants.
+
+
