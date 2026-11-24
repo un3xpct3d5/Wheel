@@ -206,14 +206,12 @@ def main():
     trayIcon.show()
 
     # Keyboard listener
-    listener = KeyboardListener()
+    listener = KeyboardListener(window=w)
 
     listener.hotkey_pressed.connect(
-        lambda shortcut: (
-            toggleWindowVisibility(w)
-            if shortcut == v.shortcut
-            else None
-        )
+        lambda shortcut: toggleWindowVisibility(w)
+        if shortcut == v.shortcut else None,
+            Qt.ConnectionType.QueuedConnection
     )
 
     listener.start()

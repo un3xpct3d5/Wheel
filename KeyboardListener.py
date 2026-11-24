@@ -1,16 +1,17 @@
+
 import keyboard
 from modules import variables as v
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, Qt, Signal
+
 
 class KeyboardListener(QObject):
     hotkey_pressed = Signal(str)
 
-    def format_shortcut(shortcut):
-        pass
-
-    def __init__(self):
+    def __init__(self, window):
         super().__init__()
 
+        self.window = window
+        
     def start(self):
         keyboard.add_hotkey(
             hotkey=v.shortcut,

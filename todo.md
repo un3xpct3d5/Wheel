@@ -58,15 +58,12 @@ Je commence par ce qui provoque de vrais bugs, puis les performances, la simplif
 
 **Pipette (ColorPicker).**
 
-- Le clic gauche est aussi transmis à l'application située sous le curseur, car pynput ne bloque pas l'événement. Tu cliques donc réellement sur un lien ou un bouton en choisissant la couleur. Deux pistes : bloquer uniquement les clics via le filtre d'événements Windows de pynput, ou utiliser un overlay plein écran quasi transparent qui capte le clic.
 - `notifypy` est bloquant, et il attend une chaîne pour l'icône (tu lui passes un `Path`). Dans la roue, `QSystemTrayIcon.showMessage` fait la même chose sans dépendance. -> Convertion de path à str fait.
 
 ## 2. Performances
 
 - **Reconstruction des boutons à chaque affichage.** Ne reconstruis que si le profil a changé depuis la dernière fois, ou pré-crée les boutons de chaque profil une fois pour toutes et affiche/masque.
-- **Relecture du JSON à chaque ouverture.** Charge-le une fois et ne le relis que si la date de modification du fichier a changé. Tu gardes le rechargement à chaud sans le coût.
 - **Rendu des SVG.** Tu recrées un pixmap 64×64 à chaque fois, puis tu le réduis à 32. L'icône est floue sur écran haute densité. Passe l'icône SVG directement à `QIcon` (rendu net à toute échelle) et mets les icônes en cache.
-- **Feuille de style de la pipette.** Elle est réécrite et reparsée toutes les 30 ms. Ne la change que si la couleur a changé, ou mieux, dessine un rectangle et le texte dans `paintEvent`.
 - **Démarrage de la pipette.** La lancer comme processus séparé coûte environ une seconde (nouvel interpréteur et import de Qt). Si ça te gêne, intègre-la au processus principal comme un widget qu'on affiche.
 
 ## 3. Simplification
