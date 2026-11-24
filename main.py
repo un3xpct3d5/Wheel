@@ -133,7 +133,10 @@ def press(key):
 
 
 def launch(app):
-    subprocess.Popen(app)
+    try:
+        subprocess.Popen(app)
+    except Exception as e:
+        print(f"Error : {e}")
 
 
 def open_url(url):

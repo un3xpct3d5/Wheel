@@ -26,10 +26,18 @@ communicator = Communicator()
 active = False
 previous_color= ""
 
-# Screen that will capture mouse events
-overlay = QWidget()
-overlay.setWindowOpacity(1/100)
-overlay.showFullScreen()
+overlays = []
+
+for screen in application.screens():
+    # Screen that will prevent mouse events
+    overlay = QWidget()
+    overlay.setWindowOpacity(1/100)
+
+    overlay.setScreen(screen)
+    overlay.showFullScreen()
+    overlay.setGeometry(screen.geometry()) # If in first screen, move to second or more screen
+
+    overlays.append(overlay) # Used because the GC erase each overlay
 
 # Fenêtre flottante
 window = QWidget()
@@ -92,9 +100,9 @@ def follow_mouse():
     paddingx = 15
     paddingy = 15
 
-    if pos.x() + window.width() >= get_monitors()[0].x:
+    if pos.x() + window.width() >= application.screens()[0].size().toTuple()[0]:
         paddingx = -window.width() - paddingx
-    if pos.y() + window.height() >= get_monitors()[0].y:
+    if pos.y() + window.height() >= application.screens()[0].size().toTuple()[1]:
         paddingy = -window.height() - paddingy
 
     window.move(pos.x() + paddingx, pos.y() + paddingy)
