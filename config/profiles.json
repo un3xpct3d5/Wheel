@@ -1,36 +1,4 @@
 {
-    "fusion360": [
-        {
-            "name": "extrude",
-            "icon": "cube.svg",
-            "action": { "type": "shortcut", "keys": "e" }
-        },
-        {
-            "name": "arc",
-            "icon": "bezier-curve.svg",
-            "action": { "type": "shortcut", "keys": "a" }
-        },
-        {
-            "name": "circle",
-            "icon": "circle.svg",
-            "action": { "type": "shortcut", "keys": "c" }
-        },
-        {
-            "name": "line",
-            "icon": "line-segment.svg",
-            "action": { "type": "shortcut", "keys": "l" }
-        },
-        {
-            "name": "raccord",
-            "icon": "angle.svg",
-            "action": { "type": "shortcut", "keys": "f" }
-        },
-        {
-            "name": "sketch",
-            "icon": "rectangle-dashed.svg",
-            "action": { "type": "shortcut", "keys": "s" }
-        }
-    ],
     "apps": [
         {
             "name": "spotify",
@@ -88,6 +56,38 @@
             "name": "firefox (private window)",
             "icon": "firefox-private.svg",
             "action": { "type": "launch", "target": ["firefox", "--private-window"] }
+        }
+    ],
+    "fusion360": [
+        {
+            "name": "extrude",
+            "icon": "cube.svg",
+            "action": { "type": "shortcut", "keys": "e" }
+        },
+        {
+            "name": "arc",
+            "icon": "bezier-curve.svg",
+            "action": { "type": "shortcut", "keys": "a" }
+        },
+        {
+            "name": "circle",
+            "icon": "circle.svg",
+            "action": { "type": "shortcut", "keys": "c" }
+        },
+        {
+            "name": "line",
+            "icon": "line-segment.svg",
+            "action": { "type": "shortcut", "keys": "l" }
+        },
+        {
+            "name": "raccord",
+            "icon": "angle.svg",
+            "action": { "type": "shortcut", "keys": "f" }
+        },
+        {
+            "name": "sketch",
+            "icon": "rectangle-dashed.svg",
+            "action": { "type": "shortcut", "keys": "s" }
         }
     ]
 }

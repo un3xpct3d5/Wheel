@@ -1,11 +1,13 @@
 import sys
+import psutil
+import math
 
 from PySide6.QtWidgets import QApplication, QPushButton, QWidget
 from PySide6.QtCore import QObject, Qt, QSize
 from PySide6.QtGui import QIcon, QPixmap, QPainter
 from PySide6.QtSvg import QSvgRenderer
+
 from pathlib import Path
-import math
 from notifypy import Notify
 
 if __name__ == "__main__":
@@ -136,7 +138,15 @@ def send_notification(app_name = "Wheel", title="Notification", message="Subtitl
     notification.icon = icon
     notification.send()
 
-
+##################################
+####### FIND PROCESS NAME ########
+##################################
+def is_process_running(targetted_process):
+    for proc in psutil.process_iter():
+        if targetted_process in proc.name():
+            return True
+    return False
+        
 ##################################
 ##### DIVIDE LIST IN CHUNKS ######
 ##################################

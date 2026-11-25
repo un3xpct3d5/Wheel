@@ -66,7 +66,7 @@ Je commence par ce qui provoque de vrais bugs, puis les performances, la simplif
   - `hex_to_rgb`, `divide_list_in_chunks` si inutilisées
 - **Signal du raccourci.** Il transporte une chaîne qui sert seulement à être comparée à elle-même. Un signal sans argument suffit. -> uniquement si j'ai un seul raccourci à gérer.
 - **Données et comportement.** `load_profiles` mélange lecture JSON et création de callbacks, et duplique `icon` en `iconPath`. Fais lire le JSON tel quel et fabrique les callbacks au moment de créer les boutons.
-- **Choix du profil.** Au lieu de la chaîne `if/elif` avec regex, mets un champ « motif » dans le JSON : ajouter une appli ne demande plus de toucher au code. Une simple recherche de sous-chaîne en minuscules suffit. Détecter le nom du processus plutôt que le titre de la fenêtre est plus fiable (une page web intitulée « Fusion » serait prise pour Fusion 360).
+- 
 - **Table `ACTION_TYPES`.** Fais en sorte que chaque handler reçoive directement le dictionnaire d'action, et les lambdas disparaissent.
 - **Boutons.** Garde `deleteLater` seul au lieu de `hide` + `setParent(None)` + `deleteLater`.
 - **Pipette.** Tout est au niveau du module, avec des globales. Encapsule dans une classe et une fonction `main`.

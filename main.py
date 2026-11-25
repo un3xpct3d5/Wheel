@@ -112,12 +112,23 @@ def updateButtonsOnWheel(w: RadialMenu):
 
     previous_window_title = current_window_title
     profiles = load_profiles(w)
+    profile_name = [list(profiles.keys())[i] for i in range(len(profiles))]
 
-    if re.search(r"fusion", current_window_title, re.IGNORECASE):
-        buttons = profiles["fusion360"]
-    elif re.search(r"firefox", current_window_title, re.IGNORECASE):
-        buttons = profiles["firefox"]
-    else:
+    buttons = []
+
+    for profile in profile_name:
+        
+        if profile == "apps": # Skip "apps" profile because it's the default one
+            continue
+
+        if u.is_process_running(targetted_process=profile.lower()) and profile.lower() in current_window_title.lower():
+            buttons = profiles[profile]
+            break
+
+        # else: profile not found. Continuing processes research
+
+    # Default case
+    if len(buttons) == 0:
         buttons = profiles["apps"]
 
     # delete buttons from previous display
