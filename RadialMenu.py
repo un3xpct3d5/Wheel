@@ -1,6 +1,15 @@
-from PySide6.QtWidgets import QWidget, QGraphicsDropShadowEffect
+import math
+
+from PySide6.QtWidgets import QWidget, QPushButton
 from PySide6.QtCore import Qt, QPointF, QPropertyAnimation
-from PySide6.QtGui import QPainter, QColor, QPen
+from PySide6.QtGui import QPainter, QColor, QPixmap, QRadialGradient, QBrush
+
+# Réglages de l'ombre
+SHADOW_BLUR = 14        # distance de dégradé au-delà du bord du bouton (px)
+SHADOW_OFFSET_Y = 4     # décalage vers le bas (px)
+SHADOW_ALPHA = 130      # opacité max (0-255) au niveau du bord du bouton
+SHADOW_STEPS = 12       # nombre de paliers du dégradé (plus = plus doux)
+
 
 class RadialMenu(QWidget):
     def __init__(self, size=300):
@@ -12,8 +21,72 @@ class RadialMenu(QWidget):
         )
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.resize(size, size)
-        
+
         self.radial_buttons = []
+
+        # Shadow cache : {(diameter, dpr): (pixmap, side)}
+        self._shadow_cache = {}
+
+    # ---------------------------------
+    # Shadow
+    # ---------------------------------
+
+    def _build_shadow(self, diameter, dpr):
+        """Creates the shadow of a round button (called once per size)."""
+        radius = diameter / 2
+        total = radius + SHADOW_BLUR
+        side = int(math.ceil(total * 2))
+        center = QPointF(side / 2, side / 2)
+
+        pixmap = QPixmap(int(side * dpr), int(side * dpr))
+        pixmap.setDevicePixelRatio(dpr)
+        pixmap.fill(Qt.GlobalColor.transparent)
+
+        # Radial gradient: solid under the button, then gentle drop to 0
+        gradient = QRadialGradient(center, total)
+        edge = radius / total
+        gradient.setColorAt(0.0, QColor(0, 0, 0, SHADOW_ALPHA))
+        for i in range(SHADOW_STEPS + 1):
+            s = i / SHADOW_STEPS
+            alpha = int(SHADOW_ALPHA * (1 - s) ** 2)
+            gradient.setColorAt(edge + (1 - edge) * s, QColor(0, 0, 0, alpha))
+
+        painter = QPainter(pixmap)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QBrush(gradient))
+        painter.drawEllipse(center, total, total)
+        painter.end()
+
+        return pixmap, side
+
+    def _get_shadow(self, diameter, dpr):
+        key = (diameter, dpr)
+        if key not in self._shadow_cache:
+            self._shadow_cache[key] = self._build_shadow(diameter, dpr)
+        return self._shadow_cache[key]
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        dpr = self.devicePixelRatioF()
+
+        for btn in self.findChildren(QPushButton):
+            if btn.isHidden():
+                continue
+
+            pixmap, side = self._get_shadow(btn.width(), dpr)
+            cx = btn.x() + btn.width() / 2
+            cy = btn.y() + btn.height() / 2
+
+            p.drawPixmap(
+                round(cx - side / 2),
+                round(cy - side / 2 + SHADOW_OFFSET_Y),
+                pixmap
+            )
+
+    # ---------------------------------
+    # Animations
+    # ---------------------------------
 
     def fade_in(self, ms=120):
         # Creating animation before starting it
