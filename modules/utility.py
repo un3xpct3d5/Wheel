@@ -1,26 +1,17 @@
-from PySide6.QtWidgets import QPushButton
-from PySide6.QtCore import Qt, QSize
+import sys
+
+from PySide6.QtWidgets import QApplication, QPushButton, QWidget
+from PySide6.QtCore import QObject, Qt, QSize
 from PySide6.QtGui import QIcon, QPixmap, QPainter
 from PySide6.QtSvg import QSvgRenderer
 from pathlib import Path
 import math
 from notifypy import Notify
-from modules import variables as v
 
-X_POSITIONS = {
-    "left": -50,
-    "center": 0,
-    "right": 50
-}
-
-Y_POSITIONS = {
-    "top": -50,
-    "middle": 0,
-    "bottom": 50
-}
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-ICONS_DIR = BASE_DIR / "icons"
+if __name__ == "__main__":
+    import variables as v
+else:
+    from modules import variables as v
 
 ##################################
 ######## BUTTONS CREATION ########
@@ -36,14 +27,9 @@ def createBtn(
 ):
     
     try:
-        if x not in X_POSITIONS:
-            raise ValueError(f"X position unknown : {x}")
-
-        if y not in Y_POSITIONS:
-            raise ValueError(f"Y position unknown : {y}")
 
         if iconPath:
-            icon_path = ICONS_DIR / Path(iconPath).name
+            icon_path = v.ICONS_DIR / Path(iconPath).name
 
             renderer = QSvgRenderer(str(icon_path))
 
@@ -57,7 +43,7 @@ def createBtn(
                 painter.end()
 
                 button = QPushButton("", parent)
-                button.setFixedSize(buttonSize,buttonSize)
+                button.setFixedSize(buttonSize, buttonSize)
                 button.setIcon(QIcon(pixmap))
                 button.setIconSize(QSize(v.iconSize // 2, v.iconSize // 2))
             else:
@@ -66,8 +52,6 @@ def createBtn(
                 button.setFixedSize(buttonSize, buttonSize)
         else:
             button = QPushButton(name, parent)
-
-        button.adjustSize()
 
         button.move(
             (parent.width() - button.width()) // 2,
@@ -85,18 +69,18 @@ def createBtn(
         return button
 
     except ValueError as e:
-        print(f"Erreur de position : {e}")
+        print(f"Error : {e}")
         return None
 
     except Exception as e:
-        print(f"Erreur lors de la création du bouton : {e}")
+        print(f"Error while creating button : {e}")
         return None
 
 
 ##################################
 ######### RADIAL BUTTONS #########
 ##################################
-def createRadialBtns(parent, buttons, radius=100, start_angle=-90):
+def createRadialBtns(parent: QObject, buttons, radius=100, start_angle=-90):
     """
     Crée une série de boutons répartis autour du centre du parent.
 
@@ -167,3 +151,10 @@ def hex_to_rgb(hex):
     hex = hex.lstrip('#')
     lv = len(hex)
     return tuple(int(hex[i:i + lv // 3], 16) for i in range(0, lv, lv // 3))
+
+if __name__ == "__main__":
+    app = QApplication()
+    widget = QWidget()
+    button = createBtn("test", parent=widget, iconPath="vscode.svg")
+
+    sys.exit(app.exec())

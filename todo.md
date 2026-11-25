@@ -46,12 +46,8 @@ Je commence par ce qui provoque de vrais bugs, puis les performances, la simplif
 
 ## 1. Bugs et erreurs probables (par ordre de gravité)
 
-**Ombre coupée.** Le flou de 30 px (plus le décalage) dépasse la marge disponible : les boutons extérieurs sont à environ 20 px du bord de la fenêtre de 300 px. L'ombre est donc coupée en carré. Agrandis la fenêtre ou réduis le flou. Un `QGraphicsDropShadowEffect` sur toute la fenêtre translucide est aussi coûteux et parfois capricieux sous Windows. Dessine plutôt un disque de fond dans `paintEvent`.
-
 **Gestion d'erreurs absente ou trop large.**
 
-- 
-- `load_profiles` plante si une clé de profil manque ou si le JSON est mal formé. Prévois un profil de repli et une notification.
 - `createBtn` avale toutes les exceptions avec un `print` sans traceback, ce qui rend le débogage pénible.
 
 **Pipette (ColorPicker).**
@@ -60,27 +56,19 @@ Je commence par ce qui provoque de vrais bugs, puis les performances, la simplif
 
 ## 2. Performances
 
-- **Reconstruction des boutons à chaque affichage.** Ne reconstruis que si le profil a changé depuis la dernière fois, ou pré-crée les boutons de chaque profil une fois pour toutes et affiche/masque.
 - **Rendu des SVG.** Tu recrées un pixmap 64×64 à chaque fois, puis tu le réduis à 32. L'icône est floue sur écran haute densité. Passe l'icône SVG directement à `QIcon` (rendu net à toute échelle) et mets les icônes en cache.
 - **Démarrage de la pipette.** La lancer comme processus séparé coûte environ une seconde (nouvel interpréteur et import de Qt). Si ça te gêne, intègre-la au processus principal comme un widget qu'on affiche.
 
 ## 3. Simplification
 
 - **Code mort à supprimer** :
-  - `format_shortcut` (en plus, sans `self`)
-  - `X_POSITIONS` / `Y_POSITIONS`, dont les valeurs ne servent à rien : `x` et `y` de `createBtn` sont ignorés
-  - `buttonSizePx`
   - `borderButtons_pressed`
-  - `toggle_requested` et la logique `active` dans la pipette
   - `hex_to_rgb`, `divide_list_in_chunks` si inutilisées
-  - le `adjustSize()` après un `setFixedSize`
-  - `ICONS_DIR` et `BASE_DIR` dupliqués dans `utility`
-- **Signal du raccourci.** Il transporte une chaîne qui sert seulement à être comparée à elle-même. Un signal sans argument suffit.
-- **`from X import *`.** Remplace par des imports explicites.
+- **Signal du raccourci.** Il transporte une chaîne qui sert seulement à être comparée à elle-même. Un signal sans argument suffit. -> uniquement si j'ai un seul raccourci à gérer.
 - **Données et comportement.** `load_profiles` mélange lecture JSON et création de callbacks, et duplique `icon` en `iconPath`. Fais lire le JSON tel quel et fabrique les callbacks au moment de créer les boutons.
 - **Choix du profil.** Au lieu de la chaîne `if/elif` avec regex, mets un champ « motif » dans le JSON : ajouter une appli ne demande plus de toucher au code. Une simple recherche de sous-chaîne en minuscules suffit. Détecter le nom du processus plutôt que le titre de la fenêtre est plus fiable (une page web intitulée « Fusion » serait prise pour Fusion 360).
 - **Table `ACTION_TYPES`.** Fais en sorte que chaque handler reçoive directement le dictionnaire d'action, et les lambdas disparaissent.
-- **Boutons.** Garde `deleteLater` seul au lieu de `hide` + `setParent(None)` + `deleteLater`. Ne déplace pas la fenêtre quand tu la masques.
+- **Boutons.** Garde `deleteLater` seul au lieu de `hide` + `setParent(None)` + `deleteLater`.
 - **Pipette.** Tout est au niveau du module, avec des globales. Encapsule dans une classe et une fonction `main`.
 - **Organisation.** Sépare au moins `main.py` en actions, profils et construction de l'app.
 - **Si tu empaquettes en exécutable.** `Path(__file__)` ne pointe plus au bon endroit : prévois un chemin de base qui gère le mode « gelé ». Il faut aussi inclure les plugins Qt pour les SVG.
@@ -114,5 +102,3 @@ Côté ergonomie :
 - Si tu passes la pipette en overlay plein écran, tu peux aussi définir un curseur en croix sur cette fenêtre, sans toucher au curseur système, ce qui répond à ton envie de changer l'apparence du curseur.
 
 Si tu veux, je peux détailler l'une de ces pistes, par exemple la gestion du focus ou l'overlay de la pipette, qui sont les deux changements les plus structurants.
-
-

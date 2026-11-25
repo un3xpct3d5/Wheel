@@ -14,8 +14,8 @@ import keyboard as k
 import pygetwindow as gw
 
 from modules import utility as u, variables as v
-from RadialMenu import *
-from KeyboardListener import *
+import RadialMenu
+import KeyboardListener
 from restart_app import restart_application
 
 ACTION_TYPES = {
@@ -28,6 +28,7 @@ profile_path = v.BASE_DIR / "config/profiles.json"
 profile_last_modified_date = os.path.getmtime(profile_path)
 is_first_launch = True
 json_profile_data = ""
+previous_window_title = ""
 
 def make_callback(handler, action, w):
     def callback(*_):
@@ -53,7 +54,7 @@ def toggleWindowVisibility(w: RadialMenu, src:str=""):
 
     if src == "hide":
         if not w.isHidden():
-            w.hide()
+            w.fade_out()
         return
     
     if w.isHidden():
@@ -80,37 +81,46 @@ def load_profiles(w: RadialMenu, path=profile_path):
         
         if is_first_launch:
             is_first_launch = False
+    try:
+        for profile in json_profile_data.values():
+            for item in profile:
+                action = item["action"]
+                handler = ACTION_TYPES[action["type"]]
 
-    for profile in json_profile_data.values():
-        for item in profile:
-            action = item["action"]
-            handler = ACTION_TYPES[action["type"]]
+                item["onClick"] = make_callback(
+                    handler=handler,
+                    action=action,
+                    w=w
+                )
 
-            item["onClick"] = make_callback(
-                handler=handler,
-                action=action,
-                w=w
-            )
-
-            item["iconPath"] = item["icon"]
+                item["iconPath"] = item["icon"]
+    except Exception as e:
+        print(f"Error : {e}")
 
     return json_profile_data
 
 
 def updateButtonsOnWheel(w: RadialMenu):
-    currentWindowTitle = gw.getActiveWindowTitle() or ""
-    print(currentWindowTitle)
+    global previous_window_title
 
+    current_window_title = gw.getActiveWindowTitle() or ""
+    print(current_window_title)
+
+    # doesn't update buttons if window title didn't change
+    if previous_window_title == current_window_title:
+        return
+
+    previous_window_title = current_window_title
     profiles = load_profiles(w)
 
-    if re.search(r"fusion", currentWindowTitle, re.IGNORECASE):
+    if re.search(r"fusion", current_window_title, re.IGNORECASE):
         buttons = profiles["fusion360"]
-    elif re.search(r"firefox", currentWindowTitle, re.IGNORECASE):
+    elif re.search(r"firefox", current_window_title, re.IGNORECASE):
         buttons = profiles["firefox"]
     else:
         buttons = profiles["apps"]
 
-    # supprime les boutons du précédent affichage
+    # delete buttons from previous display
     for b in w.radial_buttons:
         b.hide()
         b.setParent(None)
@@ -189,7 +199,7 @@ def main():
     app = QApplication(sys.argv)
 
     # Radial menu
-    w = RadialMenu(v.WINDOW_W)
+    w = RadialMenu.RadialMenu(v.WINDOW_W)
 
     # Radial menu does not take keyboard and mouse focus
     w.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -209,7 +219,7 @@ def main():
     trayIcon.show()
 
     # Keyboard listener
-    listener = KeyboardListener(window=w)
+    listener = KeyboardListener.KeyboardListener(window=w)
 
     listener.hotkey_pressed.connect(
         lambda shortcut: toggleWindowVisibility(w)

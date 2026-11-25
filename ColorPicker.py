@@ -5,7 +5,6 @@
 import fast_pixel
 from pynput import mouse
 import sys
-import subprocess
 from screeninfo import get_monitors
 
 from PySide6.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout
@@ -16,7 +15,6 @@ from modules import utility as u
 
 
 class Communicator(QObject):
-    toggle_requested = Signal()
     pick_requested = Signal()
     quit_requested = Signal()
 
@@ -37,7 +35,7 @@ for screen in application.screens():
     overlay.showFullScreen()
     overlay.setGeometry(screen.geometry()) # If in first screen, move to second or more screen
 
-    overlays.append(overlay) # Used because the GC erase each overlay
+    overlays.append(overlay) # Used because the GarbageCollector erase each overlay
 
 # Fenêtre flottante
 window = QWidget()
@@ -116,21 +114,6 @@ timer.timeout.connect(follow_mouse)  # démarré seulement quand actif
 ####### COMMUNICATOR FUNCTION #######
 #####################################
 
-def toggle():
-    """Premier clic : affiche. Deuxième clic : ferme."""
-    global active
-    active = not active
-
-    if active:
-        follow_mouse()
-        window.show()
-        window.raise_()
-        timer.start(10)
-    else:
-        timer.stop()
-        window.hide()
-
-
 def pick_and_quit():
     """Exécuté dans le thread Qt."""
     color = label.text()
@@ -140,7 +123,6 @@ def pick_and_quit():
 
 communicator.pick_requested.connect(pick_and_quit)
 communicator.quit_requested.connect(application.quit)
-communicator.toggle_requested.connect(toggle)
 
 # Clic souris (thread pynput -> signal vers le thread Qt)
 def on_click(x, y, button, pressed):
@@ -155,7 +137,13 @@ def on_click(x, y, button, pressed):
 
 listener = mouse.Listener(on_click=on_click)
 listener.start()
-toggle() # first toggle when launching the app
+
+# Start application
+follow_mouse()
+window.show()
+window.raise_()
+timer.start(10)
+
 try:
     sys.exit(application.exec())
 finally:

@@ -26,10 +26,9 @@ borderButtons_pressed = config.get("COLORS","border-buttons_pressed").strip('"')
 
 # Button size
 buttonSize = round(int(config.get("SIZE","button-size").strip('"')))
-buttonSizePx = str(buttonSize) + "px"
 
 # Icon size
-tmp = int(config.get("SIZE", "icon-size").strip('"'))
+tmp = int(config.get("SIZE", "icon-size", fallback=str(round(0.90 * buttonSize))).strip('"'))
 if tmp <= buttonSize:
     iconSize = tmp
 else:
