@@ -28,7 +28,7 @@ profile_path = v.BASE_DIR / "config/profiles.json"
 profile_last_modified_date = os.path.getmtime(profile_path)
 is_first_launch = True
 json_profile_data = ""
-previous_window_title = ""
+previous_window_title = "placeholder"
 
 def make_callback(handler, action, w):
     def callback(*_):
@@ -93,7 +93,6 @@ def load_profiles(w: RadialMenu, path=profile_path):
                     w=w
                 )
 
-                item["iconPath"] = item["icon"]
     except Exception as e:
         print(f"Error : {e}")
 
@@ -108,6 +107,7 @@ def updateButtonsOnWheel(w: RadialMenu):
 
     # doesn't update buttons if window title didn't change
     if previous_window_title == current_window_title:
+        print("je suis dans la condition")
         return
 
     previous_window_title = current_window_title
@@ -116,16 +116,20 @@ def updateButtonsOnWheel(w: RadialMenu):
 
     buttons = []
 
-    for profile in profile_name:
+    if len(current_window_title) == 0:
+        buttons = profiles["apps"]
         
-        if profile == "apps": # Skip "apps" profile because it's the default one
-            continue
+    else:
+        for profile in profile_name:
+            
+            if profile == "apps": # Skip "apps" profile because it's the default one
+                continue
 
-        if u.is_process_running(targetted_process=profile.lower()) and profile.lower() in current_window_title.lower():
-            buttons = profiles[profile]
-            break
+            if u.is_process_running(targetted_process=profile.lower()) and profile.lower() in current_window_title.lower():
+                buttons = profiles[profile]
+                break
 
-        # else: profile not found. Continuing processes research
+            # else: profile not found. Continuing processes research
 
     # Default case
     if len(buttons) == 0:
@@ -133,8 +137,6 @@ def updateButtonsOnWheel(w: RadialMenu):
 
     # delete buttons from previous display
     for b in w.radial_buttons:
-        b.hide()
-        b.setParent(None)
         b.deleteLater()
 
     w.radial_buttons = u.createRadialBtns(

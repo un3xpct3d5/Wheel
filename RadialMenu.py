@@ -4,11 +4,11 @@ from PySide6.QtWidgets import QWidget, QPushButton
 from PySide6.QtCore import Qt, QPointF, QPropertyAnimation
 from PySide6.QtGui import QPainter, QColor, QPixmap, QRadialGradient, QBrush
 
-# Réglages de l'ombre
-SHADOW_BLUR = 14        # distance de dégradé au-delà du bord du bouton (px)
-SHADOW_OFFSET_Y = 4     # décalage vers le bas (px)
-SHADOW_ALPHA = 130      # opacité max (0-255) au niveau du bord du bouton
-SHADOW_STEPS = 12       # nombre de paliers du dégradé (plus = plus doux)
+# Shadow settings
+SHADOW_BLUR = 14        # Gradient distance beyond the edge of the button (px)
+SHADOW_OFFSET_Y = 2     # Offset down (px)
+SHADOW_ALPHA = 100      # max opacity (0-255) at the knob edge
+SHADOW_STEPS = 32       # Number of gradient levels (more = softer)
 
 
 class RadialMenu(QWidget):

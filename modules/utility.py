@@ -113,7 +113,7 @@ def createRadialBtns(parent: QObject, buttons, radius=100, start_angle=-90):
             name=btn_data["name"],
             parent=parent,
             onClick=btn_data.get("onClick"),
-            iconPath=btn_data.get("iconPath", "")
+            iconPath=btn_data.get("icon", "")
         )
 
         if btn:
