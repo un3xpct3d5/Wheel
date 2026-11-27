@@ -9,6 +9,7 @@ from PySide6.QtSvg import QSvgRenderer
 
 from pathlib import Path
 from notifypy import Notify
+from BlurWindow.blurWindow import blur
 
 if __name__ == "__main__":
     import variables as v
@@ -21,8 +22,6 @@ else:
 def createBtn(
     name,
     parent,
-    x="center",
-    y="middle",
     onClick=None,
     iconPath="",
     buttonSize=v.buttonSize
@@ -67,6 +66,10 @@ def createBtn(
         button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         button.setWindowFlag(Qt.WindowType.WindowDoesNotAcceptFocus)
         button.setObjectName(f"{name}-btn")
+        """button.setAttribute(Qt.WA_TranslucentBackground)
+
+        blur(button.winId())
+        button.setStyleSheet("background-color: rgba(0, 0, 0, 0)")"""
 
         return button
 
@@ -123,6 +126,7 @@ def createRadialBtns(parent: QObject, buttons, radius=100, start_angle=-90):
             )
 
             created_buttons.append(btn)
+            btn.show()
 
     return created_buttons
 
@@ -165,6 +169,11 @@ def hex_to_rgb(hex):
 if __name__ == "__main__":
     app = QApplication()
     widget = QWidget()
+    widget.setAttribute(Qt.WA_TranslucentBackground)
+    blur(widget.winId())
+    
+    widget.setStyleSheet("background-color: rgba(0, 0, 0, 0)")
     button = createBtn("test", parent=widget, iconPath="vscode.svg")
 
+    widget.show()
     sys.exit(app.exec())
