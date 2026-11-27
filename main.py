@@ -2,7 +2,6 @@ import sys
 import json
 import webbrowser
 import subprocess
-import re
 import os
 
 from PySide6 import QtGui
@@ -12,6 +11,7 @@ from PySide6.QtGui import QIcon, QAction
 
 import keyboard as k
 import pygetwindow as gw
+from pynput import mouse
 
 from modules import utility as u, variables as v
 import RadialMenu
@@ -29,6 +29,7 @@ profile_last_modified_date = os.path.getmtime(profile_path)
 is_first_launch = True
 json_profile_data = ""
 previous_window_title = "placeholder"
+current_profile_name = "apps" # Default profile name
 
 def make_callback(handler, action, w):
     def callback(*_):
@@ -99,44 +100,56 @@ def load_profiles(w: RadialMenu, path=profile_path):
     return json_profile_data
 
 
-def updateButtonsOnWheel(w: RadialMenu):
+def updateButtonsOnWheel(w: RadialMenu, source="default"):
     global previous_window_title
+    global current_profile_name
 
     current_window_title = gw.getActiveWindowTitle() or ""
     print(current_window_title)
 
-    # doesn't update buttons if window title didn't change
-    if previous_window_title == current_window_title:
-        print("je suis dans la condition")
+    # doesn't update buttons if window title didn't change, and index has the default value
+    if previous_window_title == current_window_title and source == "default":
         return
 
     previous_window_title = current_window_title
     profiles = load_profiles(w)
     profile_name = [list(profiles.keys())[i] for i in range(len(profiles))]
-
+    
     buttons = []
 
     if len(current_window_title) == 0:
         buttons = profiles["apps"]
-        
-    else:
+        current_profile_name = "apps"
+
+    if source == "default":
         for profile in profile_name:
-            
-            if profile == "apps": # Skip "apps" profile because it's the default one
+
+            # Skip "apps" profile because it's the default one
+            if profile == "apps": 
                 continue
 
             if u.is_process_running(targetted_process=profile.lower()) and profile.lower() in current_window_title.lower():
                 buttons = profiles[profile]
+                current_profile_name = profile
                 break
 
             # else: profile not found. Continuing processes research
+    else: # if source == "scroll_up" or source == "scroll_down":
+        direction = 1 if source == "scroll_up" else -1 if source == "scroll_down" else 0
+        c_p_n_index = profile_name.index(current_profile_name)
+
+        new_index = (c_p_n_index + direction) % len(profile_name)
+        current_profile_name = profile_name[new_index]
+        buttons = profiles[current_profile_name]
 
     # Default case
     if len(buttons) == 0:
         buttons = profiles["apps"]
+        current_profile_name = "apps"
 
     # delete buttons from previous display
     for b in w.radial_buttons:
+        b.hide()
         b.deleteLater()
 
     w.radial_buttons = u.createRadialBtns(
@@ -145,6 +158,8 @@ def updateButtonsOnWheel(w: RadialMenu):
         radius=95,
         start_angle=-90
     )
+
+    w.update()
 
 
 # ---------------------------------
@@ -165,6 +180,14 @@ def launch(app):
 def open_url(url):
     webbrowser.open(url)
 
+# when scroll is detected, change profile
+def on_scroll(x, y, dx, dy, w):
+    if not w.isHidden():
+        if dy == 1:
+            w.scroll_signal.emit("scroll_up")
+
+        elif dy == -1:
+            w.scroll_signal.emit("scroll_down")
 
 # ---------------------------------
 # QMENU INIT
@@ -232,22 +255,24 @@ def main():
     trayIcon.show()
 
     # Keyboard listener
-    listener = KeyboardListener.KeyboardListener(window=w)
+    klistener = KeyboardListener.KeyboardListener(window=w)
 
-    listener.hotkey_pressed.connect(
+    klistener.hotkey_pressed.connect(
         lambda shortcut: toggleWindowVisibility(w)
         if shortcut == v.shortcut else None,
             Qt.ConnectionType.QueuedConnection
     )
 
-    listener.start()
+    klistener.start()
+
+    # Mouse listener
+    mlistener = mouse.Listener(on_scroll=lambda x, y, dx, dy: on_scroll(x, y, dx, dy, w))
+    mlistener.start()
 
     # Center hide button
     hideBtn = u.createBtn(
         name="hide",
         parent=w,
-        x="center",
-        y="middle",
         onClick=lambda: toggleWindowVisibility(w),
         iconPath=str(v.ICONS_DIR / "x.svg")
     )
