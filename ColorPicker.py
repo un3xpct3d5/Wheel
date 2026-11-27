@@ -56,6 +56,8 @@ layout = QVBoxLayout(window)
 layout.setContentsMargins(0, 0, 0, 0)
 layout.addWidget(label)
 
+cursor = QCursor()
+application.setOverrideCursor(Qt.CursorShape.PointingHandCursor)
 
 def rgb_to_hex(r, g, b):
     return '#{:02x}{:02x}{:02x}'.format(r, g, b)
@@ -64,7 +66,7 @@ def update_color():
     global previous_color
     """Lit la couleur sous le curseur et met à jour la fenêtre."""
     try:
-        r, g, b = fast_pixel.get_color(QCursor.pos().toTuple()) # QCursor.pos() returns a QPoint so we need to convert it to a tuple
+        r, g, b = fast_pixel.get_color(cursor.pos().toTuple()) # QCursor.pos() returns a QPoint so we need to convert it to a tuple
     except Exception as e:
         print("Error :", e)
         return
@@ -94,7 +96,7 @@ def update_color():
 
 def follow_mouse():
     # Suit la souris et rafraîchit la couleur tant que la fenêtre est active.
-    pos = QCursor.pos()
+    pos = cursor.pos()
     paddingx = 15
     paddingy = 15
 
@@ -118,7 +120,14 @@ def pick_and_quit():
     """Exécuté dans le thread Qt."""
     color = label.text()
     QApplication.clipboard().setText(color)
+
+    for overlay in overlays:
+        overlay.hide()
+
+    window.hide()
+    
     u.send_notification(title="Color Picker", message=f"Color {color} copied to clipboard")
+    print("notification envoyée")
     application.quit()
 
 communicator.pick_requested.connect(pick_and_quit)
