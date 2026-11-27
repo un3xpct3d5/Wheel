@@ -19,6 +19,14 @@ backgroundButtonsGradient_hov_stop = config.get("COLORS","background-buttons_hov
 backgroundButtonsGradient_pressed_start = config.get("COLORS","background-buttons_pressed_start").strip('"')
 backgroundButtonsGradient_pressed_stop = config.get("COLORS","background-buttons_pressed_stop").strip('"')
 
+# Button muted (less highlighted)
+backgroundButtonsMutedGradient_start = config.get("COLORS","background-buttons_muted_start").strip('"')
+backgroundButtonsMutedGradient_stop = config.get("COLORS","background-buttons_muted_stop").strip('"')
+backgroundButtonsMutedGradient_hov_start = config.get("COLORS","background-buttons_muted_hov_start").strip('"')
+backgroundButtonsMutedGradient_hov_stop = config.get("COLORS","background-buttons_muted_hov_stop").strip('"')
+backgroundButtonsMutedGradient_pressed_start = config.get("COLORS","background-buttons_muted_pressed_start").strip('"')
+backgroundButtonsMutedGradient_pressed_stop = config.get("COLORS","background-buttons_muted_pressed_stop").strip('"')
+
 # Button border color
 borderButtons = config.get("COLORS","border-buttons").strip('"')
 borderButtons_hov = config.get("COLORS","border-buttons_hov").strip('"')

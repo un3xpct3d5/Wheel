@@ -7,6 +7,7 @@ from PySide6.QtCore import QObject, Qt, QSize
 from PySide6.QtGui import QIcon, QPixmap, QPainter
 from PySide6.QtSvg import QSvgRenderer
 
+from xml.etree import ElementTree as ET
 from pathlib import Path
 from notifypy import Notify
 from BlurWindow.blurWindow import blur
@@ -16,6 +17,24 @@ if __name__ == "__main__":
 else:
     from modules import variables as v
 
+def change_svg_fill(svg_path, fill_color):
+    # Parse the SVG content
+    tree = ET.parse(svg_path)
+    root = tree.getroot()
+
+    # Find all path elements
+    for element in root.iter():
+        if element.tag.endswith('path'):
+            element.set('fill', f'#{fill_color}')
+
+    # Serialize the modified SVG to bytes
+    modified_svg_bytes = ET.tostring(
+        root,
+        encoding='utf-8'
+    )
+
+    return modified_svg_bytes
+
 ##################################
 ######## BUTTONS CREATION ########
 ##################################
@@ -24,7 +43,8 @@ def createBtn(
     parent,
     onClick=None,
     iconPath="",
-    buttonSize=v.buttonSize
+    buttonSize=v.buttonSize,
+    fillColor=v.borderButtons
 ):
     
     try:
@@ -32,7 +52,13 @@ def createBtn(
         if iconPath:
             icon_path = v.ICONS_DIR / Path(iconPath).name
 
-            renderer = QSvgRenderer(str(icon_path))
+            renderer = QSvgRenderer()
+
+            # Modify SVG fill color
+            svg_bytes = change_svg_fill(icon_path, fillColor)
+
+            # Load modified SVG
+            renderer.load(svg_bytes)
 
             if renderer.isValid():
                 # Pixmap is for the icon 

@@ -286,9 +286,9 @@ def main():
         }}
 
         QPushButton#hide-btn {{
-            background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {v.backgroundButtonsGradient_start}, stop:1 {v.backgroundButtonsGradient_stop});
+            background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {v.backgroundButtonsMutedGradient_start}, stop:1 {v.backgroundButtonsMutedGradient_stop});
             border: 1px solid {v.borderButtons};
-            border-radius: {int(v.buttonSize) /2}px;
+            border-radius: {int(v.buttonSize) / 2}px;
         }}
 
         QPushButton:hover {{
@@ -296,8 +296,17 @@ def main():
             border: 2px solid {v.borderButtons_hov};
         }}
 
+        QPushButton#hide-btn:hover {{
+            background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 {v.backgroundButtonsMutedGradient_hov_start}, stop:1 {v.backgroundButtonsMutedGradient_hov_stop});
+            border: 2px solid {v.borderButtons_hov};
+        }}
+
         QPushButton:pressed {{
             background-color: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 {v.backgroundButtonsGradient_pressed_start}, stop:1 {v.backgroundButtonsGradient_pressed_stop});
+        }}
+
+        QPushButton#hide-btn:pressed {{
+            background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 {v.backgroundButtonsMutedGradient_pressed_start}, stop:1 {v.backgroundButtonsMutedGradient_pressed_stop});
         }}
     """)
 
