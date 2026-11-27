@@ -1,45 +1,3 @@
-# Shadow
-
-```cpp
-#include <QPainter>
-#include <QPen>
-#include <QBrush>
-#include <QColor>
-
-void paintEvent(QPaintEvent *event) {
-    QPainter painter(this);
-    painter.setRenderHint(QPainter::Antialiasing);
-
-    // 1. Define the shadow properties
-    QColor shadowColor(0, 0, 0, 100); // Semi-transparent black
-    QPoint shadowOffset(5, 5);       // X and Y offset
-    qreal blurRadius = 10.0;         // Blur radius
-
-    // 2. Draw the shadow shape
-    // Translate the painter to the shadow's position
-    painter.translate(shadowOffset);
-    // Set a pen and brush for the shadow
-    painter.setPen(Qt::NoPen);
-    QBrush shadowBrush(shadowColor);
-    painter.setBrush(shadowBrush);
-
-    // Draw the blurred shadow shape (e.g., a circle)
-    painter.drawEllipse(100, 100, 80, 80);
-
-    // 3. Draw the main shape on top
-    // Translate the painter back to the original position
-    painter.translate(-shadowOffset);
-
-    // Set a pen and brush for the main shape
-    painter.setPen(QPen(Qt::black, 2));
-    QBrush mainBrush(Qt::blue);
-    painter.setBrush(mainBrush);
-
-    // Draw the main shape
-    painter.drawEllipse(100, 100, 80, 80);
-}
-```
-
 # Revue de Wheel
 
 Je commence par ce qui provoque de vrais bugs, puis les performances, la simplification, et enfin le style.
@@ -65,10 +23,8 @@ Je commence par ce qui provoque de vrais bugs, puis les performances, la simplif
   - `borderButtons_pressed`
   - `hex_to_rgb`, `divide_list_in_chunks` si inutilisées
 - **Signal du raccourci.** Il transporte une chaîne qui sert seulement à être comparée à elle-même. Un signal sans argument suffit. -> uniquement si j'ai un seul raccourci à gérer.
-- **Données et comportement.** `load_profiles` mélange lecture JSON et création de callbacks, et duplique `icon` en `iconPath`. Fais lire le JSON tel quel et fabrique les callbacks au moment de créer les boutons.
-- 
+- **Données et comportement.** `load_profiles` mélange lecture JSON et création de callbacks. Fais lire le JSON tel quel et fabrique les callbacks au moment de créer les boutons.
 - **Table `ACTION_TYPES`.** Fais en sorte que chaque handler reçoive directement le dictionnaire d'action, et les lambdas disparaissent.
-- **Boutons.** Garde `deleteLater` seul au lieu de `hide` + `setParent(None)` + `deleteLater`.
 - **Pipette.** Tout est au niveau du module, avec des globales. Encapsule dans une classe et une fonction `main`.
 - **Organisation.** Sépare au moins `main.py` en actions, profils et construction de l'app.
 - **Si tu empaquettes en exécutable.** `Path(__file__)` ne pointe plus au bon endroit : prévois un chemin de base qui gère le mode « gelé ». Il faut aussi inclure les plugins Qt pour les SVG.
