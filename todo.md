@@ -41,12 +41,6 @@ Je commence par ce qui provoque de vrais bugs, puis les performances, la simplif
 
 ## 5. Couleurs et UX
 
-Ton dégradé actuel (gris-bleu vers indigo profond) est un bon point de départ, mais l'indigo `#1E2892` très saturé est lourd sur fond variable. Trois directions :
-
-1. **Indigo nocturne, ta base affinée.** Disque de fond `#14172B` semi-transparent, boutons `#3A4170` → `#232A6B`, bordure `#5B64A8` atténuée, survol et accent `#7C8CFF`, enfoncé `#1A1F52`, icônes `#E6E9FF`. Pour faire ressortir le bouton actif ou central, ajoute un accent chaud complémentaire comme l'ambre `#FFB454`.
-2. **Ardoise et cyan**, dans l'esprit des outils de CAO : fond `#1B1F2A`, boutons `#2B3242` → `#1F2533`, accent `#4CC9F0`, texte `#E8ECF4`.
-3. **Graphite et turquoise** : fond `#20242C`, accent `#2DD4BF`. Plus sobre.
-
 Garde un contraste d'au moins 4,5:1 pour tout texte, et des icônes claires sur fond sombre.
 
 Côté ergonomie :
@@ -55,6 +49,5 @@ Côté ergonomie :
 - Ferme la roue avec Échap, un clic à l'extérieur ou un clic droit.
 - Si les boutons dépassent environ 8, ils se chevauchent : fais varier le rayon avec leur nombre, ou pagine (c'est sans doute à ça que servait `divide_list_in_chunks`).
 - Idée plus ambitieuse : choisir l'action selon l'angle de la souris, avec des secteurs entiers cliquables plutôt que des petits cercles (plus rapide à viser, et ça permet les gestes de « flick »).
-- Si tu passes la pipette en overlay plein écran, tu peux aussi définir un curseur en croix sur cette fenêtre, sans toucher au curseur système, ce qui répond à ton envie de changer l'apparence du curseur.
 
 Si tu veux, je peux détailler l'une de ces pistes, par exemple la gestion du focus ou l'overlay de la pipette, qui sont les deux changements les plus structurants.
