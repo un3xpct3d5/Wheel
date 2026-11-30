@@ -3,14 +3,17 @@ import json
 import webbrowser
 import subprocess
 import os
+import platform
 
 from PySide6 import QtGui
 from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QMenu
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon, QAction
 
-import keyboard as k
-import pygetwindow as gw
+if platform.system() == "Windows":   
+    import keyboard as k
+    import pygetwindow as gw
+
 from pynput import mouse
 
 from modules import utility as u, variables as v
@@ -104,7 +107,27 @@ def updateButtonsOnWheel(w: RadialMenu, source="default"):
     global previous_window_title
     global current_profile_name
 
-    current_window_title = gw.getActiveWindowTitle() or ""
+    if platform.system() == "Windows":
+        current_window_title = gw.getActiveWindowTitle() or ""
+    else:
+        import subprocess
+        import json
+
+        def get_active_window():
+            result = subprocess.run(
+                ["hyprctl", "-j", "activewindow"],
+                capture_output=True,
+                text=True
+            )
+
+            window = json.loads(result.stdout)
+
+            return window
+
+        window = get_active_window()
+        # window.get("title") # get window title name
+        current_window_title = window.get("class")
+
     print(current_window_title)
 
     # doesn't update buttons if window title didn't change, and index has the default value
@@ -241,18 +264,21 @@ def main():
     w.setFocusPolicy(Qt.FocusPolicy.NoFocus)
     w.setWindowFlag(Qt.WindowType.WindowDoesNotAcceptFocus)
 
-    # System tray menu
-    tbMenu = init_qmenu(w, app)
+    if QSystemTrayIcon.isSystemTrayAvailable():
+        # System tray menu
+        tbMenu = init_qmenu(w, app)
 
-    # System tray icon
-    trayIcon = QSystemTrayIcon(
-        QIcon(str(v.ICONS_DIR / "icon.svg")),
-        app
-    )
+        # System tray icon
+        trayIcon = QSystemTrayIcon(
+            QIcon(str(v.ICONS_DIR / "icon.svg")),
+            app
+        )
 
-    trayIcon.setToolTip("Wheel")
-    trayIcon.setContextMenu(tbMenu)
-    trayIcon.show()
+        trayIcon.setToolTip("Wheel")
+        trayIcon.setContextMenu(tbMenu)
+        trayIcon.show()
+    else: #QSystem is not available
+        print("QSystemTrayIcon is not available")
 
     # Keyboard listener
     klistener = KeyboardListener.KeyboardListener(window=w)

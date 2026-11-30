@@ -10,7 +10,6 @@ from PySide6.QtSvg import QSvgRenderer
 from xml.etree import ElementTree as ET
 from pathlib import Path
 from notifypy import Notify
-from BlurWindow.blurWindow import blur
 
 if __name__ == "__main__":
     import variables as v
@@ -196,7 +195,15 @@ if __name__ == "__main__":
     app = QApplication()
     widget = QWidget()
     widget.setAttribute(Qt.WA_TranslucentBackground)
-    blur(widget.winId())
+    
+    import platform
+
+    if platform.system() == "Windows":
+        from BlurWindow.blurWindow import blur
+    else:
+        blur = None
+    if blur is not None:
+        blur(window.winId())
     
     widget.setStyleSheet("background-color: rgba(0, 0, 0, 0)")
     button = createBtn("test", parent=widget, iconPath="vscode.svg")
