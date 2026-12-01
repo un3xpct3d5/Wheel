@@ -1,15 +1,14 @@
 ################################
-######### COLOR PICKER ######### 
+######### COLOR PICKER #########
 ################################
+
+import sys
 
 import fast_pixel
 from pynput import mouse
-import sys
-from screeninfo import get_monitors
-
-from PySide6.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout
-from PySide6.QtCore import Qt, QTimer, QObject, Signal
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QCursor
+from PySide6.QtWidgets import QApplication, QLabel, QVBoxLayout, QWidget
 
 from modules import utility as u
 
@@ -18,32 +17,31 @@ class Communicator(QObject):
     pick_requested = Signal()
     quit_requested = Signal()
 
+
 application = QApplication(sys.argv)
 communicator = Communicator()
 
 active = False
-previous_color= ""
+previous_color = ""
 
 overlays = []
 
 for screen in application.screens():
     # Screen that will prevent mouse events
     overlay = QWidget()
-    overlay.setWindowOpacity(1/100)
+    overlay.setWindowOpacity(1 / 100)
 
     overlay.setScreen(screen)
     overlay.showFullScreen()
-    overlay.setGeometry(screen.geometry()) # If in first screen, move to second or more screen
+    overlay.setGeometry(
+        screen.geometry()
+    )  # If in first screen, move to second or more screen
 
-    overlays.append(overlay) # Used because the GarbageCollector erase each overlay
+    overlays.append(overlay)  # Used because the GarbageCollector erase each overlay
 
 # Fenêtre flottante
 window = QWidget()
-window.setWindowFlags(
-    Qt.Tool |
-    Qt.FramelessWindowHint |
-    Qt.WindowStaysOnTopHint
-)
+window.setWindowFlags(Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
 window.setAttribute(Qt.WA_TransparentForMouseEvents)
 window.setFixedSize(110, 35)
 window.setObjectName("bg-color-widget")
@@ -59,14 +57,18 @@ layout.addWidget(label)
 cursor = QCursor()
 application.setOverrideCursor(Qt.CursorShape.PointingHandCursor)
 
+
 def rgb_to_hex(r, g, b):
-    return '#{:02x}{:02x}{:02x}'.format(r, g, b)
+    return "#{:02x}{:02x}{:02x}".format(r, g, b)
+
 
 def update_color():
     global previous_color
     """Lit la couleur sous le curseur et met à jour la fenêtre."""
     try:
-        r, g, b = fast_pixel.get_color(cursor.pos().toTuple()) # QCursor.pos() returns a QPoint so we need to convert it to a tuple
+        r, g, b = fast_pixel.get_color(
+            cursor.pos().toTuple()
+        )  # QCursor.pos() returns a QPoint so we need to convert it to a tuple
     except Exception as e:
         print("Error :", e)
         return
@@ -76,10 +78,10 @@ def update_color():
     # If mouse hover the same color as it does the previous frame, don't change anything
     if color_hex == previous_color:
         return
-    
-    previous_color = color_hex # Mouse doesn't hover the same color anymore
-    text_color = 'white' if (r + g + b) < 300 else 'black'
-    border_color = rgb_to_hex(255-r, 255-g, 255-b)
+
+    previous_color = color_hex  # Mouse doesn't hover the same color anymore
+    text_color = "white" if (r + g + b) < 300 else "black"
+    border_color = rgb_to_hex(255 - r, 255 - g, 255 - b)
 
     window.setStyleSheet(f"""
         QWidget#bg-color-widget {{
@@ -93,6 +95,7 @@ def update_color():
         }}
     """)
     label.setText(color_hex)
+
 
 def follow_mouse():
     # Suit la souris et rafraîchit la couleur tant que la fenêtre est active.
@@ -108,6 +111,7 @@ def follow_mouse():
     window.move(pos.x() + paddingx, pos.y() + paddingy)
     update_color()
 
+
 timer = QTimer()
 timer.timeout.connect(follow_mouse)  # démarré seulement quand actif
 
@@ -115,6 +119,7 @@ timer.timeout.connect(follow_mouse)  # démarré seulement quand actif
 #####################################
 ####### COMMUNICATOR FUNCTION #######
 #####################################
+
 
 def pick_and_quit():
     """Exécuté dans le thread Qt."""
@@ -125,17 +130,21 @@ def pick_and_quit():
         overlay.hide()
 
     window.hide()
-    
-    u.send_notification(title="Color Picker", message=f"Color {color} copied to clipboard")
+
+    u.send_notification(
+        title="Color Picker", message=f"Color {color} copied to clipboard"
+    )
     print("notification envoyée")
     application.quit()
+
 
 communicator.pick_requested.connect(pick_and_quit)
 communicator.quit_requested.connect(application.quit)
 
+
 # Clic souris (thread pynput -> signal vers le thread Qt)
 def on_click(x, y, button, pressed):
-    if not pressed: # ignore le relâchement
+    if not pressed:  # ignore le relâchement
         return
 
     if button == mouse.Button.left:

@@ -1,7 +1,7 @@
-
 from pynput import keyboard
-from modules import variables as v
 from PySide6.QtCore import QObject, Signal
+
+from modules import variables as v
 
 
 class KeyboardListener(QObject):
@@ -17,7 +17,7 @@ class KeyboardListener(QObject):
     def start(self):
         hotkey = keyboard.HotKey(
             keyboard.HotKey.parse(v.shortcut),
-            lambda s=v.shortcut: self.hotkey_pressed.emit(s)
+            lambda s=v.shortcut: self.hotkey_pressed.emit(s),
         )
         self.hotkeys.append(hotkey)
         print("Shortcut added")
@@ -33,10 +33,7 @@ class KeyboardListener(QObject):
             for hotkey in self.hotkeys:
                 hotkey.release(key)
 
-        self.listener = keyboard.Listener(
-            on_press=on_press,
-            on_release=on_release
-        )
+        self.listener = keyboard.Listener(on_press=on_press, on_release=on_release)
 
         self.listener.start()
 

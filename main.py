@@ -1,24 +1,25 @@
-import sys
 import json
-import webbrowser
-import subprocess
 import os
 import platform
+import subprocess
+import sys
+import webbrowser
 
 from PySide6 import QtGui
-from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QMenu
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QIcon, QAction
+from PySide6.QtGui import QAction, QIcon
+from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
-if platform.system() == "Windows":   
+if platform.system() == "Windows":
     import keyboard as k
     import pygetwindow as gw
 
 from pynput import mouse
 
-from modules import utility as u, variables as v
-import RadialMenu
 import KeyboardListener
+import RadialMenu
+from modules import utility as u
+from modules import variables as v
 from restart_app import restart_application
 
 ACTION_TYPES = {
@@ -32,7 +33,8 @@ profile_last_modified_date = os.path.getmtime(profile_path)
 is_first_launch = True
 json_profile_data = ""
 previous_window_title = "placeholder"
-current_profile_name = "apps" # Default profile name
+current_profile_name = "apps"  # Default profile name
+
 
 def make_callback(handler, action, w):
     def callback(*_):
@@ -42,25 +44,23 @@ def make_callback(handler, action, w):
     return callback
 
 
-def closeWindow(w: RadialMenu, app):
+def closeWindow(w: RadialMenu.RadialMenu, app):
     w.fade_out(ms=120, on_finished=app.quit)
 
 
-def goto_cursor(w: RadialMenu):
+def goto_cursor(w: RadialMenu.RadialMenu):
     cursor_pos = QtGui.QCursor.pos()
-    
-    w.move(
-        int(cursor_pos.x() - w.width() / 2),
-        int(cursor_pos.y() - w.height() / 2)
-    )
 
-def toggleWindowVisibility(w: RadialMenu, src:str=""):
+    w.move(int(cursor_pos.x() - w.width() / 2), int(cursor_pos.y() - w.height() / 2))
+
+
+def toggleWindowVisibility(w: RadialMenu.RadialMenu, src: str = ""):
 
     if src == "hide":
         if not w.isHidden():
             w.fade_out()
         return
-    
+
     if w.isHidden():
         goto_cursor(w)
         updateButtonsOnWheel(w)
@@ -69,7 +69,7 @@ def toggleWindowVisibility(w: RadialMenu, src:str=""):
         w.fade_out()
 
 
-def load_profiles(w: RadialMenu, path=profile_path):
+def load_profiles(w: RadialMenu.RadialMenu, path=profile_path):
 
     global profile_last_modified_date
     global is_first_launch
@@ -82,7 +82,7 @@ def load_profiles(w: RadialMenu, path=profile_path):
         # Keep json data in memory thanks to a global variable
         with open(path, "r", encoding="utf-8") as f:
             json_profile_data = json.load(f)
-        
+
         if is_first_launch:
             is_first_launch = False
     try:
@@ -91,11 +91,7 @@ def load_profiles(w: RadialMenu, path=profile_path):
                 action = item["action"]
                 handler = ACTION_TYPES[action["type"]]
 
-                item["onClick"] = make_callback(
-                    handler=handler,
-                    action=action,
-                    w=w
-                )
+                item["onClick"] = make_callback(handler=handler, action=action, w=w)
 
     except Exception as e:
         print(f"Error : {e}")
@@ -103,21 +99,19 @@ def load_profiles(w: RadialMenu, path=profile_path):
     return json_profile_data
 
 
-def updateButtonsOnWheel(w: RadialMenu, source="default"):
+def updateButtonsOnWheel(w: RadialMenu.RadialMenu, source="default"):
     global previous_window_title
     global current_profile_name
 
     if platform.system() == "Windows":
         current_window_title = gw.getActiveWindowTitle() or ""
     else:
-        import subprocess
         import json
+        import subprocess
 
         def get_active_window():
             result = subprocess.run(
-                ["hyprctl", "-j", "activewindow"],
-                capture_output=True,
-                text=True
+                ["hyprctl", "-j", "activewindow"], capture_output=True, text=True
             )
 
             window = json.loads(result.stdout)
@@ -137,7 +131,7 @@ def updateButtonsOnWheel(w: RadialMenu, source="default"):
     previous_window_title = current_window_title
     profiles = load_profiles(w)
     profile_name = [list(profiles.keys())[i] for i in range(len(profiles))]
-    
+
     buttons = []
 
     if len(current_window_title) == 0:
@@ -146,18 +140,20 @@ def updateButtonsOnWheel(w: RadialMenu, source="default"):
 
     if source == "default":
         for profile in profile_name:
-
             # Skip "apps" profile because it's the default one
-            if profile == "apps": 
+            if profile == "apps":
                 continue
 
-            if u.is_process_running(targetted_process=profile.lower()) and profile.lower() in current_window_title.lower():
+            if (
+                u.is_process_running(targetted_process=profile.lower())
+                and profile.lower() in current_window_title.lower()
+            ):
                 buttons = profiles[profile]
                 current_profile_name = profile
                 break
 
             # else: profile not found. Continuing processes research
-    else: # if source == "scroll_up" or source == "scroll_down":
+    else:  # if source == "scroll_up" or source == "scroll_down":
         direction = 1 if source == "scroll_up" else -1 if source == "scroll_down" else 0
         c_p_n_index = profile_name.index(current_profile_name)
 
@@ -176,10 +172,7 @@ def updateButtonsOnWheel(w: RadialMenu, source="default"):
         b.deleteLater()
 
     w.radial_buttons = u.createRadialBtns(
-        parent=w,
-        buttons=buttons,
-        radius=95,
-        start_angle=-90
+        parent=w, buttons=buttons, radius=95, start_angle=-90
     )
 
     w.update()
@@ -188,6 +181,7 @@ def updateButtonsOnWheel(w: RadialMenu, source="default"):
 # ---------------------------------
 # Shortcut functions
 # ---------------------------------
+
 
 def press(key):
     k.press_and_release(key)
@@ -203,6 +197,7 @@ def launch(app):
 def open_url(url):
     webbrowser.open(url)
 
+
 # when scroll is detected, change profile
 def on_scroll(x, y, dx, dy, w):
     if not w.isHidden():
@@ -212,11 +207,13 @@ def on_scroll(x, y, dx, dy, w):
         elif dy == -1:
             w.scroll_signal.emit("scroll_down")
 
+
 # ---------------------------------
 # QMENU INIT
 # ---------------------------------
 
-def init_qmenu(w: RadialMenu, app):
+
+def init_qmenu(w: RadialMenu.RadialMenu, app):
     menu = QMenu()
 
     action_display = QAction("Display", menu)
@@ -224,27 +221,19 @@ def init_qmenu(w: RadialMenu, app):
     action_close = QAction("Close", menu)
     action_reload = QAction("Reload", menu)
 
-    action_display.triggered.connect(
-        lambda: toggleWindowVisibility(w)
-    )
+    action_display.triggered.connect(lambda: toggleWindowVisibility(w))
 
-    action_hide.triggered.connect(
-        lambda: toggleWindowVisibility(w, "hide")
-    )
+    action_hide.triggered.connect(lambda: toggleWindowVisibility(w, "hide"))
 
-    action_close.triggered.connect(
-        lambda: closeWindow(w, app)
-    )
+    action_close.triggered.connect(lambda: closeWindow(w, app))
 
-    action_reload.triggered.connect(
-        lambda: restart_application(app)
-    )
+    action_reload.triggered.connect(lambda: restart_application(app))
 
-    menu.addAction(action_display) #    Display
-    menu.addAction(action_hide) #       Hide
-    menu.addSeparator() #               -------
-    menu.addAction(action_reload)#      Reload
-    menu.addAction(action_close)#       Close
+    menu.addAction(action_display)  #    Display
+    menu.addAction(action_hide)  #       Hide
+    menu.addSeparator()  #               -------
+    menu.addAction(action_reload)  #      Reload
+    menu.addAction(action_close)  #       Close
 
     return menu
 
@@ -252,6 +241,7 @@ def init_qmenu(w: RadialMenu, app):
 # ---------------------------------
 # APPLICATION
 # ---------------------------------
+
 
 def main():
 
@@ -269,30 +259,28 @@ def main():
         tbMenu = init_qmenu(w, app)
 
         # System tray icon
-        trayIcon = QSystemTrayIcon(
-            QIcon(str(v.ICONS_DIR / "icon.svg")),
-            app
-        )
+        trayIcon = QSystemTrayIcon(QIcon(str(v.ICONS_DIR / "icon.svg")), app)
 
         trayIcon.setToolTip("Wheel")
         trayIcon.setContextMenu(tbMenu)
         trayIcon.show()
-    else: #QSystem is not available
+    else:  # QSystem is not available
         print("QSystemTrayIcon is not available")
 
     # Keyboard listener
     klistener = KeyboardListener.KeyboardListener(window=w)
 
     klistener.hotkey_pressed.connect(
-        lambda shortcut: toggleWindowVisibility(w)
-        if shortcut == v.shortcut else None,
-            Qt.ConnectionType.QueuedConnection
+        lambda shortcut: toggleWindowVisibility(w) if shortcut == v.shortcut else None,
+        Qt.ConnectionType.QueuedConnection,
     )
 
     klistener.start()
 
     # Mouse listener
-    mlistener = mouse.Listener(on_scroll=lambda x, y, dx, dy: on_scroll(x, y, dx, dy, w))
+    mlistener = mouse.Listener(
+        on_scroll=lambda x, y, dx, dy: on_scroll(x, y, dx, dy, w)
+    )
     mlistener.start()
 
     # Center hide button
@@ -300,7 +288,7 @@ def main():
         name="hide",
         parent=w,
         onClick=lambda: toggleWindowVisibility(w),
-        iconPath=str(v.ICONS_DIR / "x.svg")
+        iconPath=str(v.ICONS_DIR / "x.svg"),
     )
 
     # Stylesheet

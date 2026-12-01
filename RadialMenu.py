@@ -1,20 +1,19 @@
 import math
 
-from PySide6.QtWidgets import QWidget, QPushButton
-from PySide6.QtCore import Qt, QPointF, QPropertyAnimation, Signal
-from PySide6.QtGui import QPainter, QColor, QPixmap, QRadialGradient, QBrush
+from PySide6.QtCore import QPointF, QPropertyAnimation, Qt, Signal
+from PySide6.QtGui import QBrush, QColor, QPainter, QPixmap, QRadialGradient
+from PySide6.QtWidgets import QPushButton, QWidget
 
 from main import updateButtonsOnWheel
 
 # Shadow settings
-SHADOW_BLUR = 14        # Gradient distance beyond the edge of the button (px)
-SHADOW_OFFSET_Y = 2     # Offset down (px)
-SHADOW_ALPHA = 100      # max opacity (0-255) at the knob edge
-SHADOW_STEPS = 32       # Number of gradient levels (more = softer)
+SHADOW_BLUR = 14  # Gradient distance beyond the edge of the button (px)
+SHADOW_OFFSET_Y = 2  # Offset down (px)
+SHADOW_ALPHA = 100  # max opacity (0-255) at the knob edge
+SHADOW_STEPS = 32  # Number of gradient levels (more = softer)
 
 
 class RadialMenu(QWidget):
-
     scroll_signal = Signal(str)
 
     def __init__(self, size=300):
@@ -34,7 +33,6 @@ class RadialMenu(QWidget):
 
         self.scroll_signal.connect(self.handle_scroll)
 
-
     # ---------------------------------
     # Scroll handler
     # ---------------------------------
@@ -49,7 +47,7 @@ class RadialMenu(QWidget):
         """Creates the shadow of a round button (called once per size)."""
         radius = diameter / 2
         total = radius + SHADOW_BLUR
-        side = int(math.ceil(total * 2))
+        side = math.ceil(total * 2)
         center = QPointF(side / 2, side / 2)
 
         pixmap = QPixmap(int(side * dpr), int(side * dpr))
@@ -93,9 +91,7 @@ class RadialMenu(QWidget):
             cy = btn.y() + btn.height() / 2
 
             p.drawPixmap(
-                round(cx - side / 2),
-                round(cy - side / 2 + SHADOW_OFFSET_Y),
-                pixmap
+                round(cx - side / 2), round(cy - side / 2 + SHADOW_OFFSET_Y), pixmap
             )
 
     # ---------------------------------

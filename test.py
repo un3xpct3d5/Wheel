@@ -1,4 +1,4 @@
-""""
+""" "
 import keyboard
 
 keyboard.add_abbreviation("@email", "name@example.com")
@@ -60,19 +60,19 @@ elif source == "scroll_up":
         break
 """
 
-import subprocess
 import json
+import subprocess
+
 
 def get_active_window():
     result = subprocess.run(
-        ["hyprctl", "-j", "activewindow"],
-        capture_output=True,
-        text=True
+        ["hyprctl", "-j", "activewindow"], capture_output=True, text=True
     )
 
     window = json.loads(result.stdout)
 
     return window
+
 
 window = get_active_window()
 
@@ -81,5 +81,5 @@ print("Classe :", window.get("class"))
 print("PID :", window.get("pid"))
 print("Adresse :", window.get("address"))
 # Get active window class and name
-#window.get_wm_class()
-#window.get_wm_name()
+# window.get_wm_class()
+# window.get_wm_name()

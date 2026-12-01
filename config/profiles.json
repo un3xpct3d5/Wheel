@@ -1,93 +1,109 @@
 {
-    "apps": [
-        {
-            "name": "spotify",
-            "icon": "spotify.svg",
-            "action": { "type": "launch", "target": "spotify" }
-        },
-        {
-            "name": "vscode",
-            "icon": "vscode.svg",
-            "action": { "type": "launch", "target": "code" }
-        },
-        {
-            "name": "github",
-            "icon": "github.svg",
-            "action": { "type": "url", "target": "https://github.com" }
-        },
-        {
-            "name": "firefox",
-            "icon": "firefox.svg",
-            "action": { "type": "launch", "target": "firefox" }
-        },
-        {
-            "name": "color picker",
-            "icon": "color-picker.svg",
-            "action": { "type": "launch", "target": ["pythonw", "C:\\Users\\stinfo\\Documents\\DYMO\\wheel\\ColorPicker.py"] }
-        },
-        {
-            "name": "lorem generator",
-            "icon": "lorem-ipsum.svg",
-            "action": { "type": "launch", "target": ["pythonw", "-c", "import keyboard; keyboard.write('Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.')"]}
-        }
-    ],
-    "firefox": [
-        {
-            "name": "claude",
-            "icon": "claude.svg",
-            "action": { "type": "url", "target": "https://claude.ai" }
-        },
-        {
-            "name": "tailwind",
-            "icon": "tailwind.svg",
-            "action": { "type": "url", "target": "https://tailwindcss.com/" }
-        },
-        {
-            "name": "chatgpt",
-            "icon": "chatgpt.svg",
-            "action": { "type": "launch", "target": ["firefox", "--private-window","https://chatgpt.com/"] }
-        },
-        {
-            "name": "teams",
-            "icon": "microsoft-teams.svg",
-            "action": { "type": "url", "target": "https://teams.live.com/v2/home" }
-        },
-        {
-            "name": "firefox (private window)",
-            "icon": "firefox-private.svg",
-            "action": { "type": "launch", "target": ["firefox", "--private-window"] }
-        }
-    ],
-    "fusion360": [
-        {
-            "name": "extrude",
-            "icon": "cube.svg",
-            "action": { "type": "shortcut", "keys": "e" }
-        },
-        {
-            "name": "arc",
-            "icon": "bezier-curve.svg",
-            "action": { "type": "shortcut", "keys": "a" }
-        },
-        {
-            "name": "circle",
-            "icon": "circle.svg",
-            "action": { "type": "shortcut", "keys": "c" }
-        },
-        {
-            "name": "line",
-            "icon": "line-segment.svg",
-            "action": { "type": "shortcut", "keys": "l" }
-        },
-        {
-            "name": "raccord",
-            "icon": "angle.svg",
-            "action": { "type": "shortcut", "keys": "f" }
-        },
-        {
-            "name": "sketch",
-            "icon": "rectangle-dashed.svg",
-            "action": { "type": "shortcut", "keys": "s" }
-        }
-    ]
+  "apps": [
+    {
+      "name": "spotify",
+      "icon": "spotify.svg",
+      "action": { "type": "launch", "target": "spotify" }
+    },
+    {
+      "name": "vscode",
+      "icon": "vscode.svg",
+      "action": { "type": "launch", "target": "code" }
+    },
+    {
+      "name": "github",
+      "icon": "github.svg",
+      "action": { "type": "url", "target": "https://github.com" }
+    },
+    {
+      "name": "firefox",
+      "icon": "firefox.svg",
+      "action": { "type": "launch", "target": "firefox" }
+    },
+    {
+      "name": "color picker",
+      "icon": "color-picker.svg",
+      "action": {
+        "type": "launch",
+        "target": [
+          "pythonw",
+          "C:\\Users\\stinfo\\Documents\\DYMO\\wheel\\ColorPicker.py"
+        ]
+      }
+    },
+    {
+      "name": "lorem generator",
+      "icon": "lorem-ipsum.svg",
+      "action": {
+        "type": "launch",
+        "target": [
+          "pythonw",
+          "-c",
+          "import keyboard; keyboard.write('Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.')"
+        ]
+      }
+    }
+  ],
+  "firefox": [
+    {
+      "name": "claude",
+      "icon": "claude.svg",
+      "action": { "type": "url", "target": "https://claude.ai" }
+    },
+    {
+      "name": "tailwind",
+      "icon": "tailwind.svg",
+      "action": { "type": "url", "target": "https://tailwindcss.com/" }
+    },
+    {
+      "name": "chatgpt",
+      "icon": "chatgpt.svg",
+      "action": {
+        "type": "launch",
+        "target": ["firefox", "--private-window", "https://chatgpt.com/"]
+      }
+    },
+    {
+      "name": "teams",
+      "icon": "microsoft-teams.svg",
+      "action": { "type": "url", "target": "https://teams.live.com/v2/home" }
+    },
+    {
+      "name": "firefox (private window)",
+      "icon": "firefox-private.svg",
+      "action": { "type": "launch", "target": ["firefox", "--private-window"] }
+    }
+  ],
+  "fusion360": [
+    {
+      "name": "extrude",
+      "icon": "cube.svg",
+      "action": { "type": "shortcut", "keys": "e" }
+    },
+    {
+      "name": "arc",
+      "icon": "bezier-curve.svg",
+      "action": { "type": "shortcut", "keys": "a" }
+    },
+    {
+      "name": "circle",
+      "icon": "circle.svg",
+      "action": { "type": "shortcut", "keys": "c" }
+    },
+    {
+      "name": "line",
+      "icon": "line-segment.svg",
+      "action": { "type": "shortcut", "keys": "l" }
+    },
+    {
+      "name": "raccord",
+      "icon": "angle.svg",
+      "action": { "type": "shortcut", "keys": "f" }
+    },
+    {
+      "name": "sketch",
+      "icon": "rectangle-dashed.svg",
+      "action": { "type": "shortcut", "keys": "s" }
+    }
+  ]
 }

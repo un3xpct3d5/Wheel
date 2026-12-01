@@ -1,20 +1,20 @@
-import sys
-import psutil
 import math
-
-from PySide6.QtWidgets import QApplication, QPushButton, QWidget
-from PySide6.QtCore import QObject, Qt, QSize
-from PySide6.QtGui import QIcon, QPixmap, QPainter
-from PySide6.QtSvg import QSvgRenderer
-
-from xml.etree import ElementTree as ET
+import sys
 from pathlib import Path
+from xml.etree import ElementTree as ET
+
+import psutil
 from notifypy import Notify
+from PySide6.QtCore import QObject, QSize, Qt
+from PySide6.QtGui import QIcon, QPainter, QPixmap
+from PySide6.QtSvg import QSvgRenderer
+from PySide6.QtWidgets import QApplication, QPushButton, QWidget
 
 if __name__ == "__main__":
     import variables as v
 else:
     from modules import variables as v
+
 
 def change_svg_fill(svg_path, fill_color):
     # Parse the SVG content
@@ -23,16 +23,14 @@ def change_svg_fill(svg_path, fill_color):
 
     # Find all path elements
     for element in root.iter():
-        if element.tag.endswith('path'):
-            element.set('fill', f'#{fill_color}')
+        if element.tag.endswith("path"):
+            element.set("fill", f"#{fill_color}")
 
     # Serialize the modified SVG to bytes
-    modified_svg_bytes = ET.tostring(
-        root,
-        encoding='utf-8'
-    )
+    modified_svg_bytes = ET.tostring(root, encoding="utf-8")
 
     return modified_svg_bytes
+
 
 ##################################
 ######## BUTTONS CREATION ########
@@ -43,11 +41,10 @@ def createBtn(
     onClick=None,
     iconPath="",
     buttonSize=v.buttonSize,
-    fillColor=v.borderButtons
+    fillColor=v.borderButtons,
 ):
-    
-    try:
 
+    try:
         if iconPath:
             icon_path = v.ICONS_DIR / Path(iconPath).name
 
@@ -60,7 +57,7 @@ def createBtn(
             renderer.load(svg_bytes)
 
             if renderer.isValid():
-                # Pixmap is for the icon 
+                # Pixmap is for the icon
                 pixmap = QPixmap(v.iconSize, v.iconSize)
                 pixmap.fill(Qt.GlobalColor.transparent)
 
@@ -81,7 +78,7 @@ def createBtn(
 
         button.move(
             (parent.width() - button.width()) // 2,
-            (parent.height() - button.height()) // 2
+            (parent.height() - button.height()) // 2,
         )
 
         if callable(onClick):
@@ -131,7 +128,6 @@ def createRadialBtns(parent: QObject, buttons, radius=100, start_angle=-90):
     created_buttons = []
 
     for i, btn_data in enumerate(buttons):
-
         angle = math.radians(start_angle + (360 / count) * i)
 
         x = cx + radius * math.cos(angle)
@@ -141,14 +137,11 @@ def createRadialBtns(parent: QObject, buttons, radius=100, start_angle=-90):
             name=btn_data["name"],
             parent=parent,
             onClick=btn_data.get("onClick"),
-            iconPath=btn_data.get("icon", "")
+            iconPath=btn_data.get("icon", ""),
         )
 
         if btn:
-            btn.move(
-                int(x - btn.width() / 2),
-                int(y - btn.height() / 2)
-            )
+            btn.move(int(x - btn.width() / 2), int(y - btn.height() / 2))
 
             created_buttons.append(btn)
             btn.show()
@@ -159,13 +152,19 @@ def createRadialBtns(parent: QObject, buttons, radius=100, start_angle=-90):
 ##################################
 ###### NOTIFICATION SENDER #######
 ##################################
-def send_notification(app_name = "Wheel", title="Notification", message="Subtitle", icon=str(v.ICONS_DIR / "icon.png")):
+def send_notification(
+    app_name="Wheel",
+    title="Notification",
+    message="Subtitle",
+    icon=str(v.ICONS_DIR / "icon.png"),
+):
     notification = Notify()
     notification._notification_application_name = app_name
     notification.title = title
     notification.message = message
     notification.icon = icon
     notification.send()
+
 
 ##################################
 ####### FIND PROCESS NAME ########
@@ -175,36 +174,39 @@ def is_process_running(targetted_process):
         if targetted_process in proc.name():
             return True
     return False
-        
+
+
 ##################################
 ##### DIVIDE LIST IN CHUNKS ######
 ##################################
 def divide_list_in_chunks(li: list, chunk: int = 6):
-    chunked_list = [li[i:i + chunk] for i in range(0, len(li), chunk)]
+    chunked_list = [li[i : i + chunk] for i in range(0, len(li), chunk)]
     return chunked_list
+
 
 ##################################
 ########### HEX TO RGB ###########
 ##################################
 def hex_to_rgb(hex):
-    hex = hex.lstrip('#')
+    hex = hex.lstrip("#")
     lv = len(hex)
-    return tuple(int(hex[i:i + lv // 3], 16) for i in range(0, lv, lv // 3))
+    return tuple(int(hex[i : i + lv // 3], 16) for i in range(0, lv, lv // 3))
+
 
 if __name__ == "__main__":
     app = QApplication()
     widget = QWidget()
     widget.setAttribute(Qt.WA_TranslucentBackground)
-    
+
     import platform
 
     if platform.system() == "Windows":
         from BlurWindow.blurWindow import blur
+
+        blur(window.winId())
     else:
         blur = None
-    if blur is not None:
-        blur(window.winId())
-    
+
     widget.setStyleSheet("background-color: rgba(0, 0, 0, 0)")
     button = createBtn("test", parent=widget, iconPath="vscode.svg")
 
