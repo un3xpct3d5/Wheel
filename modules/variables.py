@@ -1,4 +1,5 @@
 import configparser
+import platform
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -72,3 +73,5 @@ iconSizePx = str(iconSize) + "px"
 
 WINDOW_H = 300
 WINDOW_W = 300
+
+os_name = platform.system()

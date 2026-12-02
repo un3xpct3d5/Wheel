@@ -1,0 +1,6 @@
+PySide6
+psutil
+notify-py
+pynput
+keyboard; sys_platform == "win32"
+pygetwindow; sys_platform == "win32"

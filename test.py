@@ -60,6 +60,7 @@ elif source == "scroll_up":
         break
 """
 
+"""
 import json
 import subprocess
 
@@ -83,3 +84,44 @@ print("Adresse :", window.get("address"))
 # Get active window class and name
 # window.get_wm_class()
 # window.get_wm_name()
+"""
+
+# Python decorator exercise
+import time as t
+
+
+def calcul_temps(f):
+    def wrapper():
+        print("Début du traitement")
+        a = t.time()
+        f()
+        t.sleep(0.5)
+        b = t.time()
+        total = b - a
+        print("Fin du traitement")
+        print("Temps total du traitement : ", total)
+
+    return wrapper
+
+
+"""
+Par convention, un decorateur de fonction retourne la fonction wrapper
+car
+@decorator
+def function():
+    pass
+est équivalent à
+function = decorator()
+function()
+est équivalent à
+decorateur(function)()
+donc decorator() ne peut pas retourner None ou rien car il est assigné plus tard à la fonction
+"""
+
+
+@calcul_temps  # equivalent à traiter_donnees = calcul_temps(traiter_donnees)
+def traiter_donnees():
+    print("Traitement des données...")
+
+
+traiter_donnees()

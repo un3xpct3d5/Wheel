@@ -1,7 +1,5 @@
 import json
 import os
-import platform
-import subprocess
 import sys
 import webbrowser
 
@@ -10,21 +8,15 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QIcon
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
-if platform.system() == "Windows":
-    import keyboard as k
-    import pygetwindow as gw
-
-from pynput import mouse
-
-import KeyboardListener
 import RadialMenu
 from modules import utility as u
 from modules import variables as v
+from modules.backends import backend
 from restart_app import restart_application
 
 ACTION_TYPES = {
-    "shortcut": lambda a: press(key=a["keys"]),
-    "launch": lambda a: launch(app=a["target"]),
+    "shortcut": lambda a: backend.send_shortcut(a["keys"]),
+    "launch": lambda a: backend.launch(a["target"]),
     "url": lambda a: open_url(url=a["target"]),
 }
 
@@ -103,26 +95,7 @@ def updateButtonsOnWheel(w: RadialMenu.RadialMenu, source="default"):
     global previous_window_title
     global current_profile_name
 
-    if platform.system() == "Windows":
-        current_window_title = gw.getActiveWindowTitle() or ""
-    else:
-        import json
-        import subprocess
-
-        def get_active_window():
-            result = subprocess.run(
-                ["hyprctl", "-j", "activewindow"], capture_output=True, text=True
-            )
-
-            window = json.loads(result.stdout)
-
-            return window
-
-        window = get_active_window()
-        # window.get("title") # get window title name
-        current_window_title = window.get("class")
-
-    print(current_window_title)
+    current_window_title = backend.get_active_window()["class"]
 
     # doesn't update buttons if window title didn't change, and index has the default value
     if previous_window_title == current_window_title and source == "default":
@@ -183,17 +156,6 @@ def updateButtonsOnWheel(w: RadialMenu.RadialMenu, source="default"):
 # ---------------------------------
 
 
-def press(key):
-    k.press_and_release(key)
-
-
-def launch(app):
-    try:
-        subprocess.Popen(app)
-    except Exception as e:
-        print(f"Error : {e}")
-
-
 def open_url(url):
     webbrowser.open(url)
 
@@ -206,6 +168,33 @@ def on_scroll(x, y, dx, dy, w):
 
         elif dy == -1:
             w.scroll_signal.emit("scroll_down")
+
+
+# ---------------------------------
+# GLOBAL LISTENERS (pynput : Windows and X11 only)
+# ---------------------------------
+
+
+def start_global_listeners(w: RadialMenu.RadialMenu):
+    from pynput import mouse
+
+    import KeyboardListener
+
+    klistener = KeyboardListener.KeyboardListener(window=w)
+
+    klistener.hotkey_pressed.connect(
+        lambda shortcut: toggleWindowVisibility(w) if shortcut == v.shortcut else None,
+        Qt.ConnectionType.QueuedConnection,
+    )
+
+    klistener.start()
+
+    mlistener = mouse.Listener(
+        on_scroll=lambda x, y, dx, dy: on_scroll(x, y, dx, dy, w)
+    )
+    mlistener.start()
+
+    return klistener, mlistener
 
 
 # ---------------------------------
@@ -254,6 +243,12 @@ def main():
     w.setFocusPolicy(Qt.FocusPolicy.NoFocus)
     w.setWindowFlag(Qt.WindowType.WindowDoesNotAcceptFocus)
 
+    # Profile change (scroll wheel) : connected to RadialMenu
+    w.scroll_signal.connect(
+        lambda source: updateButtonsOnWheel(w, source=source),
+        Qt.ConnectionType.QueuedConnection,
+    )
+
     if QSystemTrayIcon.isSystemTrayAvailable():
         # System tray menu
         tbMenu = init_qmenu(w, app)
@@ -267,21 +262,12 @@ def main():
     else:  # QSystem is not available
         print("QSystemTrayIcon is not available")
 
-    # Keyboard listener
-    klistener = KeyboardListener.KeyboardListener(window=w)
-
-    klistener.hotkey_pressed.connect(
-        lambda shortcut: toggleWindowVisibility(w) if shortcut == v.shortcut else None,
-        Qt.ConnectionType.QueuedConnection,
-    )
-
-    klistener.start()
-
-    # Mouse listener
-    mlistener = mouse.Listener(
-        on_scroll=lambda x, y, dx, dy: on_scroll(x, y, dx, dy, w)
-    )
-    mlistener.start()
+    # Global listeners (keep a reference, otherwise they get garbage collected)
+    if backend.global_input:
+        listeners = start_global_listeners(w)
+    else:
+        listeners = None
+        print(f"[{backend.name}] No global listening : shortcut to connect (step 3)")
 
     # Center hide button
     hideBtn = u.createBtn(

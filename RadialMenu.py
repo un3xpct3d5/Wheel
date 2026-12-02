@@ -4,8 +4,6 @@ from PySide6.QtCore import QPointF, QPropertyAnimation, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QPainter, QPixmap, QRadialGradient
 from PySide6.QtWidgets import QPushButton, QWidget
 
-from main import updateButtonsOnWheel
-
 # Shadow settings
 SHADOW_BLUR = 14  # Gradient distance beyond the edge of the button (px)
 SHADOW_OFFSET_Y = 2  # Offset down (px)
@@ -14,6 +12,8 @@ SHADOW_STEPS = 32  # Number of gradient levels (more = softer)
 
 
 class RadialMenu(QWidget):
+    # Emitted when user scrolls ("scroll_up" / "scroll_down").
+    # (connected to main.py)
     scroll_signal = Signal(str)
 
     def __init__(self, size=300):
@@ -30,14 +30,6 @@ class RadialMenu(QWidget):
 
         # Shadow cache : {(diameter, dpr): (pixmap, side)}
         self._shadow_cache = {}
-
-        self.scroll_signal.connect(self.handle_scroll)
-
-    # ---------------------------------
-    # Scroll handler
-    # ---------------------------------
-    def handle_scroll(self, source):
-        updateButtonsOnWheel(self, source=source)
 
     # ---------------------------------
     # Shadow
