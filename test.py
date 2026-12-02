@@ -125,3 +125,13 @@ def traiter_donnees():
 
 
 traiter_donnees()
+
+################################ SEND NOTIFICATION
+from notifypy import Notify
+
+notification = Notify()
+notification._notification_application_name = "test"
+notification.title = "truc"
+notification.message = "message"
+notification.icon = ""
+notification.send()
