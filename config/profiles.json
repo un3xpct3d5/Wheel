@@ -25,22 +25,18 @@
       "icon": "color-picker.svg",
       "action": {
         "type": "launch",
-        "target": [
-          "pythonw",
-          "C:\\Users\\stinfo\\Documents\\DYMO\\wheel\\ColorPicker.py"
-        ]
+        "target": {
+          "windows": ["pythonw", "{base}/ColorPicker.py"],
+          "linux": ["hyprpicker", "-a"]
+        }
       }
     },
     {
       "name": "lorem generator",
       "icon": "lorem-ipsum.svg",
       "action": {
-        "type": "launch",
-        "target": [
-          "pythonw",
-          "-c",
-          "import keyboard; keyboard.write('Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.')"
-        ]
+        "type": "type",
+        "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."
       }
     }
   ],

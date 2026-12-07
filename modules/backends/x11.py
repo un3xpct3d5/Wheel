@@ -1,6 +1,6 @@
 import subprocess
 
-from .base import Backend
+from .base import Backend, parse_shortcut
 
 
 def _xdotool(*args) -> str:
@@ -15,6 +15,7 @@ def _xdotool(*args) -> str:
 
 class X11Backend(Backend):
     name = "x11"
+    os_key = "linux"
     global_input = True
 
     def get_active_window(self) -> dict:
@@ -25,4 +26,19 @@ class X11Backend(Backend):
         }
 
     def send_shortcut(self, keys: str) -> None:
-        _xdotool("key", keys)
+        try:
+            mods, key = parse_shortcut(keys)
+        except ValueError as e:
+            print(f"Error : {e}")
+            return
+        _xdotool("key", "+".join([*mods, key]))
+
+    def type_text(self, text: str) -> None:
+        try:
+            subprocess.run(
+                ["xdotool", "type", "--delay", "0", "--", text],
+                timeout=30,
+                capture_output=True,
+            )
+        except (OSError, subprocess.SubprocessError) as e:
+            print(f"Error : xdotool : {e}")

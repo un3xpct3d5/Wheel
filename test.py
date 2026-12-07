@@ -84,7 +84,6 @@ print("Adresse :", window.get("address"))
 # Get active window class and name
 # window.get_wm_class()
 # window.get_wm_name()
-"""
 
 # Python decorator exercise
 import time as t
@@ -104,7 +103,7 @@ def calcul_temps(f):
     return wrapper
 
 
-"""
+
 Par convention, un decorateur de fonction retourne la fonction wrapper
 car
 @decorator
@@ -116,7 +115,7 @@ function()
 est équivalent à
 decorateur(function)()
 donc decorator() ne peut pas retourner None ou rien car il est assigné plus tard à la fonction
-"""
+
 
 
 @calcul_temps  # equivalent à traiter_donnees = calcul_temps(traiter_donnees)
@@ -135,3 +134,4 @@ notification.title = "truc"
 notification.message = "message"
 notification.icon = ""
 notification.send()
+"""

@@ -1,0 +1,21 @@
+#!/bin/sh
+# Envoie une commande à l'instance Wheel : toggle (défaut), show, hide, quit, ping
+SOCK="${XDG_RUNTIME_DIR:-/tmp}/wheel.sock"
+CMD="${1:-toggle}"
+
+[ -S "$SOCK" ] || { echo "Wheel n'est pas lancé" >&2; exit 1; }
+
+printf '%s\n' "$CMD" | socat -t 1 - UNIX-CONNECT:"$SOCK" || exit 1
+
+if [ "$CMD" = "quit" ]; then
+    # Attendre la disparition du socket (3 s max)
+    i=0
+    while [ -S "$SOCK" ] && [ "$i" -lt 30 ]; do
+        sleep 0.1
+        i=$((i + 1))
+    done
+    if [ -S "$SOCK" ]; then
+        echo "Wheel n'a pas quitté (bloqué ? essaie : pkill -9 -f main.py)" >&2
+        exit 1
+    fi
+fi
