@@ -62,7 +62,7 @@
     {
       "name": "teams",
       "icon": "microsoft-teams.svg",
-      "action": { "type": "url", "target": "https://teams.live.com/v2/home" }
+      "action": { "type": "url", "target": "https://teams.cloud.microsoft/" }
     },
     {
       "name": "firefox (private window)",
