@@ -5,7 +5,7 @@ A contextual radial menu for launching applications, opening links and sending k
 Written in Python with [PySide6](https://doc.qt.io/qtforpython-6/). Works on **Windows** and **Linux** (Wayland with Hyprland, X11 in experimental mode).
 
 ![Wheel](docs/wheel.png)
-
+![](docs/wheel_demo.gif)
 ## Table of contents
 
 - [Features](#features)
@@ -50,7 +50,7 @@ Written in Python with [PySide6](https://doc.qt.io/qtforpython-6/). Works on **W
 Requirements: **Python 3.10 or newer**.
 
 ```bash
-git clone https://github.com/<your-account>/Wheel.git
+git clone https://github.com/un3xpct3d5/Wheel.git
 cd Wheel
 ```
 
