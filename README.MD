@@ -11,12 +11,12 @@ Written in Python with [PySide6](https://doc.qt.io/qtforpython-6/). Works on **W
 - [Features](#features)
 - [Compatibility](#compatibility)
 - [Installation](#installation)
-  - [Windows](#windows)
-  - [Linux](#linux)
+    - [Windows](#windows)
+    - [Linux](#linux)
 - [Usage](#usage)
 - [Configuration](#configuration)
-  - [`config/wheel.conf`](#configwheelconf)
-  - [`config/profiles.json`](#configprofilesjson)
+    - [`config/wheel.conf`](#configwheelconf)
+    - [`config/profiles.json`](#configprofilesjson)
 - [Linux integration (Hyprland)](#linux-integration-hyprland)
 - [Waybar module](#waybar-module)
 - [IPC commands](#ipc-commands)
@@ -36,12 +36,12 @@ Written in Python with [PySide6](https://doc.qt.io/qtforpython-6/). Works on **W
 
 ## Compatibility
 
-| Environment | Status | Details |
-|---|---|---|
-| Windows 10 / 11 | Original environment | Global shortcut via `pynput`, active window via `pygetwindow`. Needs to be revalidated after the Linux port. |
-| Linux, Hyprland (Wayland) | Main target | Shortcut handled by the compositor and `wheelctl`, active window via `hyprctl`, placement through a window rule. |
-| Linux, X11 | Experimental | `xdotool` and `pynput` backend written, lightly tested. |
-| Other Wayland compositors (Sway, KDE, GNOME) | Partial | The menu is displayed, but there is no active window detection (default profile) and no shortcut sending. |
+| Environment                                  | Status               | Details                                                                                                          |
+| -------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Windows 10 / 11                              | Original environment | Global shortcut via `pynput`, active window via `pygetwindow`. Needs to be revalidated after the Linux port.     |
+| Linux, Hyprland (Wayland)                    | Main target          | Shortcut handled by the compositor and `wheelctl`, active window via `hyprctl`, placement through a window rule. |
+| Linux, X11                                   | Experimental         | `xdotool` and `pynput` backend written, lightly tested.                                                          |
+| Other Wayland compositors (Sway, KDE, GNOME) | Partial              | The menu is displayed, but there is no active window detection (default profile) and no shortcut sending.        |
 
 `ColorPicker.py` is Windows-only. On Linux, the "color picker" action of the default profile uses [`hyprpicker`](https://github.com/hyprwm/hyprpicker).
 
@@ -73,14 +73,14 @@ sudo pacman -S qt6-wayland socat xdg-utils wtype hyprpicker
 sudo pacman -S xdotool
 ```
 
-| Package | Purpose |
-|---|---|
-| `qt6-wayland` | Qt Wayland plugin (required on Wayland) |
-| `socat` | Talking to the running instance (`wheelctl`, Waybar) |
-| `xdg-utils` | Opening URLs (`xdg-open`) |
-| `wtype` | Sending shortcuts and text on Wayland |
-| `hyprpicker` | Color picker used by the default action |
-| `xdotool` | X11 equivalent of `wtype` |
+| Package       | Purpose                                              |
+| ------------- | ---------------------------------------------------- |
+| `qt6-wayland` | Qt Wayland plugin (required on Wayland)              |
+| `socat`       | Talking to the running instance (`wheelctl`, Waybar) |
+| `xdg-utils`   | Opening URLs (`xdg-open`)                            |
+| `wtype`       | Sending shortcuts and text on Wayland                |
+| `hyprpicker`  | Color picker used by the default action              |
+| `xdotool`     | X11 equivalent of `wtype`                            |
 
 Python dependencies:
 
@@ -145,23 +145,23 @@ A profile is a list of buttons. The `apps` profile is the default one, used when
 
 ```json
 {
-  "apps": [
-    {
-      "name": "firefox",
-      "icon": "firefox.svg",
-      "action": { "type": "launch", "target": "firefox" }
+    "apps": [
+        {
+            "name": "firefox",
+            "icon": "firefox.svg",
+            "action": { "type": "launch", "target": "firefox" }
+        }
+    ],
+    "firefox": {
+        "match": "^firefox$",
+        "buttons": [
+            {
+                "name": "claude",
+                "icon": "claude.svg",
+                "action": { "type": "url", "target": "https://claude.ai" }
+            }
+        ]
     }
-  ],
-  "firefox": {
-    "match": "^firefox$",
-    "buttons": [
-      {
-        "name": "claude",
-        "icon": "claude.svg",
-        "action": { "type": "url", "target": "https://claude.ai" }
-      }
-    ]
-  }
 }
 ```
 
@@ -173,22 +173,22 @@ hyprctl clients -j | jq -r '.[].class'
 
 **Actions.**
 
-| `type` | Fields | Effect |
-|---|---|---|
-| `launch` | `target` | Launches a program, detached from Wheel |
-| `url` | `target` | Opens the URL (`xdg-open` on Linux) |
-| `shortcut` | `keys` | Sends a shortcut to the window that had focus |
-| `type` | `text` | Types a text into the window that had focus |
+| `type`     | Fields   | Effect                                        |
+| ---------- | -------- | --------------------------------------------- |
+| `launch`   | `target` | Launches a program, detached from Wheel       |
+| `url`      | `target` | Opens the URL (`xdg-open` on Linux)           |
+| `shortcut` | `keys`   | Sends a shortcut to the window that had focus |
+| `type`     | `text`   | Types a text into the window that had focus   |
 
 **Launch target.** `target` can be a string, an argument list, or an object per system:
 
 ```json
 {
-  "type": "launch",
-  "target": {
-    "windows": ["pythonw", "{base}/ColorPicker.py"],
-    "linux": ["hyprpicker", "-a"]
-  }
+    "type": "launch",
+    "target": {
+        "windows": ["pythonw", "{base}/ColorPicker.py"],
+        "linux": ["hyprpicker", "-a"]
+    }
 }
 ```
 
@@ -243,7 +243,7 @@ windowrule {
     no_focus = on
     animation = popin 80%
     pin = true
-    no_blur = true # to remove plurred background
+    no_blur = true # to remove blurred background
 }
 ```
 
@@ -271,15 +271,16 @@ The size must match `WINDOW_W` / `WINDOW_H` in `modules/variables.py`. `no_focus
 ### 4. `.desktop` file (optional)
 
 It is used by application launchers and portals. Place it in `~/.local/share/applications/wheel.desktop`:
+(and don't forget to update the path to Wheel folder !)
 
 ```ini
 [Desktop Entry]
 Type=Application
 Name=Wheel
 Comment=Radial menu
-Exec=/usr/bin/python /home/remir/Documents/Github-repos/Wheel/main.py
-Path=/home/remir/Documents/Github-repos/Wheel
-Icon=/home/remir/Documents/Github-repos/Wheel/icons/icon.svg
+Exec=/usr/bin/python /home/user/.../Wheel/main.py
+Path=/home/user/.../Wheel
+Icon=/home/user/.../Wheel/icons/icon.svg
 Terminal=false
 Categories=Utility;
 StartupWMClass=wheel
@@ -317,9 +318,15 @@ Add `"custom/wheel"` to your `modules-right` list, then declare the module (repl
 Style (`style.css`):
 
 ```css
-#custom-wheel.running { color: #42ff9f; }
-#custom-wheel.stopped { color: #71717a; }
-#custom-wheel.stuck   { color: #e35149; }
+#custom-wheel.running {
+    color: #42ff9f;
+}
+#custom-wheel.stopped {
+    color: #71717a;
+}
+#custom-wheel.stuck {
+    color: #e35149;
+}
 ```
 
 Notes:
@@ -333,13 +340,13 @@ Notes:
 
 The app listens on the `$XDG_RUNTIME_DIR/wheel.sock` socket (a named pipe on Windows). With `wheelctl <command>`:
 
-| Command | Effect |
-|---|---|
+| Command  | Effect                                        |
+| -------- | --------------------------------------------- |
 | `toggle` | Shows the menu, or hides it (default command) |
-| `show` | Shows the menu |
-| `hide` | Hides the menu |
-| `quit` | Quits the app |
-| `ping` | Replies `ok` if the instance is healthy |
+| `show`   | Shows the menu                                |
+| `hide`   | Hides the menu                                |
+| `quit`   | Quits the app                                 |
+| `ping`   | Replies `ok` if the instance is healthy       |
 
 Running `python main.py` while an instance is already running sends `toggle` (or `show` with `--show`) to that instance, then exits.
 
@@ -371,6 +378,7 @@ On Hyprland with a Lua configuration, the app tries the `send_shortcut` dispatch
 
 **The Waybar module does not show up**
 Check, in order:
+
 1. `"custom/wheel"` is in `modules-right`.
 2. `waybar -l debug` reports no configuration error.
 3. `scripts/wheel-waybar status | jq .` returns valid JSON.
@@ -387,6 +395,7 @@ Check, in order:
 - Automated tests (shortcut parsing, target resolution, profile detection).
 
 ## Contributors
+
 If you want to contribute to this projet, you have to fork it to your own pc, make your change and make a pull request (PR) to base project.
 
 ## License

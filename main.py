@@ -1,9 +1,9 @@
 import json
 import os
-import signal
-import sys
 import re
+import signal
 import subprocess
+import sys
 
 from PySide6 import QtGui
 from PySide6.QtCore import Qt, QTimer
@@ -176,10 +176,10 @@ def updateButtonsOnWheel(w: RadialMenu.RadialMenu, source="default"):
 
     w.update()
 
+
 # ---------------------------------
 # Shortcut functions
 # ---------------------------------
-
 
 
 # when scroll is detected, change profile
@@ -191,6 +191,7 @@ def updateButtonsOnWheel(w: RadialMenu.RadialMenu, source="default"):
         elif dy == -1:
             w.scroll_signal.emit("scroll_down")
 """
+
 
 def notify_waybar():
     """Demande à Waybar de rafraîchir le module custom/wheel (signal 8)."""
@@ -205,6 +206,7 @@ def notify_waybar():
         )
     except (OSError, subprocess.SubprocessError):
         pass
+
 
 # ---------------------------------
 # IPC COMMANDS
@@ -358,7 +360,9 @@ def main():
         listeners = start_global_listeners(w)
     else:
         listeners = None
-        print(f"[{backend.name}] Pas d'écoute globale : raccourci via wheelctl (bind du compositeur)")
+        print(
+            f"[{backend.name}] Pas d'écoute globale : raccourci via wheelctl (bind du compositeur)"
+        )
 
     # Center hide button
     hideBtn = u.createBtn(
